@@ -1,0 +1,98 @@
+package com.walkspring.services;
+
+import com.walkspring.dtos.AuthDTO;
+import com.walkspring.dtos.LoginDTO;
+import com.walkspring.dtos.RegisterDTO;
+import com.walkspring.entities.User;
+import com.walkspring.enums.UserRole;
+import com.walkspring.exceptions.EmptyOptionalException;
+import com.walkspring.exceptions.UserAlreadyExistsException;
+import com.walkspring.repositories.UserCrudRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.convert.ConversionService;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.util.Optional;
+import java.util.Set;
+
+@Service
+public class UserService {
+
+    @Autowired
+    AuthenticationManager authenticationManager;
+
+    @Autowired
+    TokenService tokenService;
+
+    @Autowired
+    UserCrudRepository userCrudRepository;
+
+    @Autowired
+    ConversionService1 conversionService;
+
+
+
+    @Autowired
+    PasswordEncoder passwordEncoder;
+
+    public AuthDTO login(LoginDTO loginDTO){
+
+        User user = getUserByUsernameOrEmail(loginDTO);
+        String username = user.getUsername();
+
+        authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, loginDTO.getPassword()));
+
+        String jwt = tokenService.generateTokenWithClaims(user);
+
+        return new AuthDTO(
+                user.getUserId(),
+                user.getUsername(),
+                user.getEmail(),
+                user.getUserRole().getLabel(),
+                jwt);
+
+    }
+
+    public AuthDTO register(RegisterDTO registerDTO) throws UserAlreadyExistsException{
+
+
+        User user = new User(registerDTO.getUsername(), registerDTO.getEmail(),/* Das Passwort muss verschlüsselt werden!!*/ passwordEncoder.encode(registerDTO.getPassword()), UserRole.USER );
+        userCrudRepository.save(user);
+
+        String jwt = tokenService.generateTokenWithClaims(user);
+
+
+
+        return new AuthDTO(
+                user.getUserId(),
+                user.getUsername(),
+                user.getEmail(),
+                user.getUserRole().getLabel(),
+                jwt
+        );
+    }
+
+
+    // Die zwei folgenden Methoden sind nur fancy um sich leichet zu tun beim auslesen aus der Datenbank und das Option zu überprüfen
+    public User getUserByUsernameOrEmail(LoginDTO loginDTO){
+        return getUserFromOptional(
+                userCrudRepository.findByUsernameOrEmail(loginDTO.getUsername(), loginDTO.getUsername())
+        );
+    }
+
+
+    public User getUserFromOptional(Optional<User> userOptional){
+        User user;
+        try {
+            user = conversionService.getEntityFromOptional(userOptional);
+        }catch (EmptyOptionalException e){
+            throw new UsernameNotFoundException("Kein entsprechender User in der Datenbank gefunden!");
+        }
+        return user;
+    }
+}
+
