@@ -20,7 +20,11 @@ import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.servlet.util.matcher.MvcRequestMatcher;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.servlet.handler.HandlerMappingIntrospector;
+
+import java.util.List;
 
 @RequiredArgsConstructor
 @Configuration
@@ -33,7 +37,6 @@ public class SecurityConfiguration {
 
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http, HandlerMappingIntrospector introspector) throws Exception {
-        MvcRequestMatcher.Builder mvcMatcherBuilder = new MvcRequestMatcher.Builder(introspector);
         return http
                 //csrf - Cross-Site-Request-Forgery
                 .csrf(AbstractHttpConfigurer::disable)
@@ -44,10 +47,26 @@ public class SecurityConfiguration {
                 //Hier wird konfiguriert wer auf welchen Pfad zugreiffen darf
                 // er arbeitet von oben nach unten ab bedeutet wenn man einmal nicht berechtigt ist fliegt man sofort eaus
                 .authorizeHttpRequests(authz -> authz
+                        .requestMatchers("/api/auth/register").permitAll()
+                        .requestMatchers("api/events").authenticated()
+                        .requestMatchers("api/events/").hasRole("ADMIN")
                         .anyRequest().permitAll()
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider)
+                .cors(c -> {
+                    CorsConfigurationSource source = request -> {
+                        CorsConfiguration config = new CorsConfiguration();
+                        config.setAllowedOrigins(
+                                List.of("localhost:5173", "http://localhost:5173"));
+                        config.setAllowedMethods(
+                                List.of("GET", "POST", "PUT", "DELETE"));
+                        config.setAllowedHeaders(List.of("*"));
+                        config.setAllowCredentials(true);
+                        return config;
+                    };
+                    c.configurationSource(source);
+                })
                 .build();
     }
 

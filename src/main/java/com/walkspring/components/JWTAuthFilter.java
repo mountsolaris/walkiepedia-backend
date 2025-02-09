@@ -45,9 +45,9 @@ public class JWTAuthFilter extends OncePerRequestFilter {
             jwt = authHeader.substring(7);
 
             username = tokenService.extractUsername(jwt);
-
             if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 UserDetails userDetails = this.userDetailsService.loadUserByUsername(username);
+                // Überprüft ob der Token gültig ist
                 if (tokenService.isTokenValid(jwt, userDetails)) {
                     UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                             userDetails,

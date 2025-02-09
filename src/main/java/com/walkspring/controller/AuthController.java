@@ -22,7 +22,7 @@ public class AuthController {
     private UserService userService;
 
 
-    @PostMapping("login")
+    @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginDTO loginDTO){
 
         AuthDTO authDTO;
@@ -47,6 +47,7 @@ public class AuthController {
         }catch (UserAlreadyExistsException e){
             return new ResponseEntity<>(e.getMessage(), HttpStatus.CONFLICT);
         } catch (Exception e){
+            System.out.println(e);
             return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         }
         return new ResponseEntity<>(authDTO, HttpStatus.CREATED);

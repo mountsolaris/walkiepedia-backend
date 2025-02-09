@@ -5,8 +5,7 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Getter
-@Setter
+@Data
 public class LoginDTO {
 
     //Könnte Username sein oder Email heißt jetzt hier einfach nur username
