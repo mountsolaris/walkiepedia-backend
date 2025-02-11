@@ -45,22 +45,23 @@ public class SecurityConfiguration {
                 //Brauchen wir damit die H2 dargestellt wird
                 .headers(AbstractHttpConfigurer::disable)
                 //Hier wird konfiguriert wer auf welchen Pfad zugreiffen darf
+                // Welcher Endpoint ist erlaubt?
                 // er arbeitet von oben nach unten ab bedeutet wenn man einmal nicht berechtigt ist fliegt man sofort eaus
                 .authorizeHttpRequests(authz -> authz
                         .requestMatchers("/api/auth/register").permitAll()
-                        .requestMatchers("api/events").authenticated()
-                        .requestMatchers("api/events/").hasRole("ADMIN")
                         .anyRequest().permitAll()
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider)
+                //kümmert sich um die CORS Konfiguration
                 .cors(c -> {
                     CorsConfigurationSource source = request -> {
                         CorsConfiguration config = new CorsConfiguration();
                         config.setAllowedOrigins(
-                                List.of("localhost:5173", "http://localhost:5173"));
+                                List.of("http://localhost:5173"));
                         config.setAllowedMethods(
                                 List.of("GET", "POST", "PUT", "DELETE"));
+                        config.setAllowedHeaders(List.of("Authorization", "Content-Type"));  // Erlaubte Header
                         config.setAllowedHeaders(List.of("*"));
                         config.setAllowCredentials(true);
                         return config;
