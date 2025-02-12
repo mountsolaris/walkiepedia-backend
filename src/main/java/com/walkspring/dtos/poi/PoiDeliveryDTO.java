@@ -1,0 +1,22 @@
+package com.walkspring.dtos.poi;
+// Dieses DTO dient dazu, Artikel- bzw. POI-Information ans Frontend zu liefern
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Setter
+public class PoiDeliveryDTO {
+
+    private String title;
+    private String body;
+    private BigDecimal latitude;
+    private BigDecimal longitude;
+    private String url;
+
+}
