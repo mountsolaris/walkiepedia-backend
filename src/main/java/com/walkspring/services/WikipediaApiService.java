@@ -69,9 +69,10 @@ public class WikipediaApiService {
         PoiDeliveryDTO hardcodedPoi = new PoiDeliveryDTO(
                 "Coders.Bay",
                 "Die Coders.Bay Vienna ist ein wunderschöner Ort im Herzen des Gasometers. Sie ist bekannt für großartigen Kaffee, ein herrliches Panorama und gesundes Essen. Besondere Aufmerksamkeit erhielt die Coders.Bay im Feber 2025, als die Software-Gruppe 2.9 ihre hervorragend konzipierten und definitiv bug-befreiten Projekte präsentierte. Hugo++!",
-                new BigDecimal(48.18487979280497),
-                new BigDecimal(16.421012727226096),
-                "https://www.codersbay.wien"
+                48.18487979280497,
+                16.421012727226096,
+                "https://www.codersbay.wien",
+                "https://cdn.vuetifyjs.com/images/cards/sunshine.jpg"
         );
 
         return objectMapper.valueToTree(hardcodedPoi);

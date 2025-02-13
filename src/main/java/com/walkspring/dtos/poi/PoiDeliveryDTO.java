@@ -15,8 +15,9 @@ public class PoiDeliveryDTO {
 
     private String title;
     private String body;
-    private BigDecimal latitude;
-    private BigDecimal longitude;
+    private double latitude;
+    private double longitude;
     private String url;
+    private String imageUrl;
 
 }

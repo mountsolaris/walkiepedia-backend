@@ -58,7 +58,7 @@ public class UserService {
     public AuthDTO register(RegisterDTO registerDTO) throws UserAlreadyExistsException{
 
 
-        User user = new User(registerDTO.getUsername(), registerDTO.getEmail(),/* Das Passwort muss verschlüsselt werden!!*/ passwordEncoder.encode(registerDTO.getPassword()), UserRole.USER );
+        User user = new User(registerDTO.getUsername(), registerDTO.getEmail(),/* Das Passwort muss verschlüsselt werden!!*/ passwordEncoder.encode(registerDTO.getPassword()), UserRole.USER);
         userCrudRepository.save(user);
 
         String jwt = tokenService.generateTokenWithClaims(user);
