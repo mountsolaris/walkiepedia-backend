@@ -9,6 +9,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Date;
 import java.util.List;
 
 @Entity
@@ -40,13 +41,23 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private boolean enabled;
 
-    public User(String username, String email, String password, UserRole userRole) {
+    @Column(nullable = false)
+    private Date createdAt;
+
+    @Column(nullable = false)
+    private String userImage;
+
+    @Column(nullable = false)
+    @Enumerated(value = EnumType.STRING)
+    private ActivityStatus status;
+
+    public User(int userId, String username, String email, String password, UserRole userRole, boolean enabled, Date createdAt, String userImage, ActivityStatus status) {
         this.username = username;
         this.email = email;
         this.password = password;
         this.userRole = userRole;
-        //Jeder neuer User ist immer sofort enabled mann könnte das auch anders einstellen bzw. hier auch anderen SpringSecurity properties verwenden z.B AccountExpired etc.
-        this.enabled = true;
+        this.enabled = enabled;
+        this.status = status;
     }
 
     //Hier werden die Berechtigungen des USers geladen WICHTIG!!! die Role ist auch eine Berechtigung
