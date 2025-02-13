@@ -72,7 +72,7 @@ public class WikipediaApiService {
                 48.18487979280497,
                 16.421012727226096,
                 "https://www.codersbay.wien",
-                "https://cdn.vuetifyjs.com/images/cards/sunshine.jpg"
+                "https://api.codersbay.wien/uploads/medium_workspaces_5_caa278c24d.jpg"
         );
 
         return objectMapper.valueToTree(hardcodedPoi);
