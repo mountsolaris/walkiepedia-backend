@@ -43,10 +43,10 @@ public class Poi {
 //    @ManyToOne
 //    @JoinColumn(name = "source_api")
 //    private SourceApi source_api;
-
-    @ManyToOne
-    @JoinColumn(name = "created_by_user")
-    private User creator;
+//
+//    @ManyToOne
+//    @JoinColumn(name = "created_by_user")
+//    private User creator;
 
     @Column(length = 255)
     private String uid_at_source;
