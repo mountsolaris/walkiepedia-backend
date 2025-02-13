@@ -2,6 +2,7 @@ package com.walkspring.services;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.walkspring.dtos.poi.PoiDeliveryDTO;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -20,23 +21,21 @@ public class WikipediaApiService {
         this.webClient = webClientBuilder.baseUrl("https://de.wikipedia.org/w/api.php").build();
     }
 
-    public JsonNode getJsonFromApi(String query) {
-        return webClient.get()
-                .uri(uriBuilder -> uriBuilder.query(query).build())
-                .retrieve()
-                .bodyToMono(JsonNode.class)
-                .block();
-    }
+//    public JsonNode getJsonFromApi(String query) {
+//        return webClient.get()
+//                .uri(uriBuilder -> uriBuilder.query(query).build())
+//                .retrieve()
+//                .bodyToMono(JsonNode.class)
+//                .block();
+//    }
 
 
-    public List<String> collectNearbyArticleIDs(BigDecimal latitude, BigDecimal longitude) {
+    public List<String> collectNearbyArticleIDs(BigDecimal latitude, BigDecimal longitude, int radius) {
         String lat = latitude.toPlainString();
         String lon = longitude.toPlainString();
-        int radius = 50;
-        int maxRadius = 200;
         List<String> pageIds = new ArrayList<>();
 
-        while (pageIds.isEmpty() && radius < maxRadius) {
+        while (pageIds.isEmpty()) {
             JsonNode nearbyArticles = webClient.get()
                     .uri(uriBuilder -> uriBuilder
                             .queryParam("action", "query")
@@ -56,15 +55,26 @@ public class WikipediaApiService {
             if (geosearchNode.isArray()) {
                 geosearchNode.forEach(obj -> pageIds.add(obj.path("pageid").asText()));
             }
-            radius += 10;
         }
 
         return pageIds;
     }
 
-    public JsonNode requestArticleById(String articleId) {
-        String fullQuery = "action=query&prop=extracts|coordinates|info&inprop=url&explaintext=true&exsentences=5&format=json&pageids=" + articleId;
-        return getJsonFromApi(fullQuery);
+//    public JsonNode requestArticleById(String articleId) {
+//        String fullQuery = "action=query&prop=extracts|coordinates|info&inprop=url&explaintext=true&exsentences=5&format=json&pageids=" + articleId;
+//        return getJsonFromApi(fullQuery);
+//    }
+
+    public JsonNode hardcodedPoi() {
+        PoiDeliveryDTO hardcodedPoi = new PoiDeliveryDTO(
+                "Coders.Bay",
+                "Die Coders.Bay Vienna ist ein wunderschöner Ort im Herzen des Gasometers. Sie ist bekannt für großartigen Kaffee, ein herrliches Panorama und gesundes Essen. Besondere Aufmerksamkeit erhielt die Coders.Bay im Feber 2025, als die Software-Gruppe 2.9 ihre hervorragend konzipierten und definitiv bug-befreiten Projekte präsentierte. Hugo++!",
+                new BigDecimal(48.18487979280497),
+                new BigDecimal(16.421012727226096),
+                "https://www.codersbay.wien"
+        );
+
+        return objectMapper.valueToTree(hardcodedPoi);
     }
 
 }
