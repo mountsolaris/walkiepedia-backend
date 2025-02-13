@@ -28,14 +28,6 @@ public class PoiApiService {
     @Autowired
     PoiCrudRepository poiCrudRepository;
 
-//    public JsonNode getJsonFromApi(String query) {
-//        return webClient.get()
-//                .uri(uriBuilder -> uriBuilder.query(query).build())
-//                .retrieve()
-//                .bodyToMono(JsonNode.class)
-//                .block();
-//    }
-
     private JsonNode fetchNearbyArticles(double lat, double lon, int radius) {
         try {
             return webClient.get()
@@ -61,16 +53,17 @@ public class PoiApiService {
         try {
             return webClient.get()
                     .uri(uriBuilder -> uriBuilder
-                            .queryParam("action", "query")
-                            .queryParam("format", "json")
-                            .queryParam("prop", "extracts|coordinates|info|pageimages")
-                            .queryParam("pithumbsize", 500)
-                            .queryParam("inprop", "url")
-                            .queryParam("explaintext", "true")
-                            .queryParam("exsentences", 5)
-                            .queryParam("exchars", 1000)
-                            .queryParam("pageids", id)
-                            .build()
+                                    .queryParam("action", "query")
+                                    .queryParam("format", "json")
+                                    .queryParam("prop", "extracts|coordinates|info|pageimages")
+                                    .queryParam("pithumbsize", 500)
+                                    .queryParam("inprop", "url")
+                                    .queryParam("explaintext", "true")
+                                    .queryParam("exsentences", 5)
+                                    .queryParam("exintro", 1)
+//                            .queryParam("exchars", 1000)
+                                    .queryParam("pageids", id)
+                                    .build()
                     )
                     .retrieve()
                     .bodyToMono(JsonNode.class)
@@ -146,16 +139,17 @@ public class PoiApiService {
     }
 
     public JsonNode getRandomPoiByCoordinates(double lat, double lon) {
-        List<PoiCollectionDTO> poiCollection = collectNearbyArticles(lat, lon, 100);
+        List<PoiCollectionDTO> poiCollection = collectNearbyArticles(lat, lon, 200);
         String randomPageId = getRandomPageIdFromCollection(poiCollection);
         saveCollectionToDatabase(poiCollection);
         JsonNode randomPoi = fetchArticleById(randomPageId);
-        return randomPoi;
+        return deliverCoreValues(randomPoi, randomPageId, lat, lon);
     }
 
     public JsonNode hardcodedPoi() {
         PoiDeliveryDTO hardcodedPoi = new PoiDeliveryDTO(
                 "Coders.Bay",
+                "SW2.9",
                 "Die Coders.Bay Vienna ist ein wunderschöner Ort im Herzen des Gasometers. Sie ist bekannt für großartigen Kaffee, ein herrliches Panorama und gesundes Essen. Besondere Aufmerksamkeit erhielt die Coders.Bay im Feber 2025, als die Software-Gruppe 2.9 ihre hervorragend konzipierten und definitiv bug-befreiten Projekte präsentierte. Hugo++!",
                 48.18487979280497,
                 16.421012727226096,
@@ -164,6 +158,19 @@ public class PoiApiService {
         );
 
         return objectMapper.valueToTree(hardcodedPoi);
+    }
+
+    public JsonNode deliverCoreValues(JsonNode json, String pageId, double latitude, double longitude) {
+        PoiDeliveryDTO coreValues = new PoiDeliveryDTO(
+                json.path("query").path("pages").path(pageId).path("title").asText(),
+                pageId,
+                json.path("query").path("pages").path(pageId).path("extract").asText().replace("\n", " "),
+                latitude,
+                longitude,
+                json.path("query").path("pages").path(pageId).path("canonicalurl").asText(),
+                json.path("query").path("pages").path(pageId).path("thumbnail").path("source").asText()
+                );
+                return objectMapper.valueToTree(coreValues);
     }
 
 }
