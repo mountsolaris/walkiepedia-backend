@@ -42,13 +42,13 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private boolean enabled;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private Date createdAt;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private String userImage;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     @Enumerated(value = EnumType.STRING)
     private ActivityStatus status;
 
@@ -57,6 +57,7 @@ public class User implements UserDetails {
         this.email = email;
         this.password = password;
         this.userRole = userRole;
+        this.enabled = true;
     }
 
     //Hier werden die Berechtigungen des USers geladen WICHTIG!!! die Role ist auch eine Berechtigung
