@@ -14,6 +14,7 @@ import java.math.BigDecimal;
 public class PoiDeliveryDTO {
 
     private String title;
+    private String pageId;
     private String body;
     private double latitude;
     private double longitude;
