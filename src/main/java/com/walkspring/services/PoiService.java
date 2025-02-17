@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.walkspring.dtos.poi.PoiCollectionDTO;
+import com.walkspring.dtos.poi.PoiCreationDTO;
 import com.walkspring.dtos.poi.PoiDeliveryDTO;
 import com.walkspring.entities.Poi;
 import com.walkspring.repositories.PoiCrudRepository;
@@ -16,17 +17,22 @@ import java.util.List;
 
 
 @Service
-public class PoiApiService {
+public class PoiService {
 
     private final WebClient webClient;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    public PoiApiService(WebClient.Builder webClientBuilder) {
+    public PoiService(WebClient.Builder webClientBuilder) {
         this.webClient = webClientBuilder.baseUrl("https://de.wikipedia.org/w/api.php").build();
     }
 
     @Autowired
     PoiCrudRepository poiCrudRepository;
+
+    private List<Poi> nearbyPoiInDatabase(double lat, double lon, int r) {
+        double rKm = (double) r / 1000;
+        return poiCrudRepository.findPoisNearLocation(lat, lon, rKm);
+    }
 
     private JsonNode fetchNearbyArticles(double lat, double lon, int radius) {
         try {
@@ -169,8 +175,45 @@ public class PoiApiService {
                 longitude,
                 json.path("query").path("pages").path(pageId).path("canonicalurl").asText(),
                 json.path("query").path("pages").path(pageId).path("thumbnail").path("source").asText()
-                );
-                return objectMapper.valueToTree(coreValues);
+        );
+        return objectMapper.valueToTree(coreValues);
     }
+
+
+    public Poi createAndSavePoiToDatabase(PoiCreationDTO userGeneratedPoi) {
+        Poi poi = new Poi(
+                userGeneratedPoi.getTitle(),
+                userGeneratedPoi.getBody(),
+                userGeneratedPoi.getLatitude(),
+                userGeneratedPoi.getLongitude()
+        );
+
+        String hasUrl = userGeneratedPoi.getUrl();
+        String hasImage = userGeneratedPoi.getImageUrl();
+
+        if (!hasUrl.isEmpty()) {
+            poi.setUrl(hasUrl);
+        }
+        if (!hasImage.isEmpty()) {
+            poi.setPoi_image(hasImage);
+        }
+
+        poiCrudRepository.save(poi);
+    }
+
+    public JsonNode userGeneratedPoi(Poi poi) {
+        PoiDeliveryDTO values = new PoiDeliveryDTO(
+                poi.getTitle(),
+                "",
+                poi.getBody(),
+                poi.getLatitude(),
+                poi.getLongitude(),
+                poi.getUrl(),
+                poi.getPoi_image()
+        );
+
+        return objectMapper.valueToTree(values);
+    }
+
 
 }

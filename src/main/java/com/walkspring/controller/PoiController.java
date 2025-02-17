@@ -3,13 +3,12 @@ package com.walkspring.controller;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.walkspring.services.PoiApiService;
+import com.walkspring.services.PoiService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -18,13 +17,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class PoiController {
 
     @Autowired
-    private PoiApiService poiApiService;
+    private PoiService poiService;
     private ObjectMapper objectMapper = new ObjectMapper();
 
     @GetMapping("/codersbay")
     public ResponseEntity<JsonNode> getCodersbay() {
         try {
-            JsonNode hardJason = poiApiService.hardcodedPoi();
+            JsonNode hardJason = poiService.hardcodedPoi();
             return ResponseEntity.ok(hardJason);
         } catch (Exception e) {
             ObjectNode errorJson = new ObjectMapper().createObjectNode();
@@ -38,7 +37,7 @@ public class PoiController {
     @GetMapping("/random")
     public ResponseEntity<JsonNode> getRandom(@RequestParam double lat, @RequestParam double lon) {
         try {
-            JsonNode randomJson = poiApiService.getRandomPoiByCoordinates(lat, lon);
+            JsonNode randomJson = poiService.getRandomPoiByCoordinates(lat, lon);
             return ResponseEntity.ok(randomJson);
         } catch (Exception e) {
             ObjectNode errorJson = new ObjectMapper().createObjectNode();

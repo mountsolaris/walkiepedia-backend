@@ -63,4 +63,7 @@ public class Poi {
         this.latitude = latitude;
         this.longitude = longitude;
     }
+
+//    Constructor für usergenerierte POIs
+
 }
