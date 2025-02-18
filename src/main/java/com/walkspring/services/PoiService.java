@@ -2,154 +2,112 @@ package com.walkspring.services;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.walkspring.dtos.poi.PoiCollectionDTO;
-import com.walkspring.dtos.poi.PoiCreationDTO;
 import com.walkspring.dtos.poi.PoiDeliveryDTO;
 import com.walkspring.entities.Poi;
-import com.walkspring.repositories.PoiCrudRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.reactive.function.client.WebClient;
 
-import java.util.ArrayList;
 import java.util.List;
-
 
 @Service
 public class PoiService {
 
-    private final WebClient webClient;
+    private final PoiApiService poiApiService;
+    private final PoiRepositoryService poiRepositoryService;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    public PoiService(WebClient.Builder webClientBuilder) {
-        this.webClient = webClientBuilder.baseUrl("https://de.wikipedia.org/w/api.php").build();
-    }
-
     @Autowired
-    PoiCrudRepository poiCrudRepository;
-
-    private List<Poi> nearbyPoiInDatabase(double lat, double lon, int r) {
-        double rKm = (double) r / 1000;
-        return poiCrudRepository.findPoisNearLocation(lat, lon, rKm);
+    public PoiService(PoiApiService poiApiService, PoiRepositoryService poiRepositoryService) {
+        this.poiApiService = poiApiService;
+        this.poiRepositoryService = poiRepositoryService;
     }
 
-    private JsonNode fetchNearbyArticles(double lat, double lon, int radius) {
-        try {
-            return webClient.get()
-                    .uri(uriBuilder -> uriBuilder
-                            .queryParam("action", "query")
-                            .queryParam("format", "json")
-                            .queryParam("list", "geosearch")
-                            .queryParam("gslimit", 50)
-                            .queryParam("gscoord", lat + "|" + lon)
-                            .queryParam("gsradius", radius)
-                            .build()
-                    )
-                    .retrieve()
-                    .bodyToMono(JsonNode.class)
-                    .block();
-        } catch (Exception e) {
-            System.err.println(e.getMessage());
-            return (JsonNodeFactory.instance.objectNode().put("error", "Fehler beim Abrufen."));
+    private <T> T getRandomElement(List<T> list) {
+        return list.isEmpty() ? null : list.get((int) (Math.random() * list.size()));
+    }
+
+
+    private boolean isPoiComplete(Poi poi) {
+        return poi.getTitle() != null && !poi.getTitle().isEmpty()
+                && poi.getBody() != null && !poi.getBody().isEmpty()
+                && poi.getLatitude() != 0
+                && poi.getLongitude() != 0
+                && poi.getPoi_image() != null && !poi.getPoi_image().isEmpty();
+    }
+
+    public JsonNode findOrFetchPoi(double lat, double lon, int radius) {
+        List<Poi> nearbyPois = poiRepositoryService.getNearbyPois(lat, lon, radius);
+        int maxAttempts = 3; // Maximal 3 Versuche mit größerem Radius
+        int attempts = 0;
+
+        while (nearbyPois.size() < 4 && attempts < maxAttempts) {
+            List<PoiCollectionDTO> collectedArticles = poiApiService.collectNearbyArticles(lat, lon, radius);
+
+            if (!collectedArticles.isEmpty()) {
+                poiRepositoryService.saveCollectionToDatabase(collectedArticles);
+                nearbyPois = poiRepositoryService.getNearbyPois(lat, lon, radius);
+            }
+
+            // Falls immer noch zu wenige POIs da sind, Radius vergrößern
+            if (nearbyPois.size() < 4) {
+                radius *= 1.5; // Radius um 50% vergrößern
+                attempts++;
+            }
         }
-    }
 
-    private JsonNode fetchArticleById(String id) {
-        try {
-            return webClient.get()
-                    .uri(uriBuilder -> uriBuilder
-                                    .queryParam("action", "query")
-                                    .queryParam("format", "json")
-                                    .queryParam("prop", "extracts|coordinates|info|pageimages")
-                                    .queryParam("pithumbsize", 500)
-                                    .queryParam("inprop", "url")
-                                    .queryParam("explaintext", "true")
-                                    .queryParam("exsentences", 5)
-                                    .queryParam("exintro", 1)
-//                            .queryParam("exchars", 1000)
-                                    .queryParam("pageids", id)
-                                    .build()
-                    )
-                    .retrieve()
-                    .bodyToMono(JsonNode.class)
-                    .block();
-        } catch (Exception e) {
-            System.err.println(e.getMessage());
-            return null;
+        Poi poi = getRandomFromList(nearbyPois);
+
+        if (poi == null) {
+            throw new RuntimeException("Fehler: Kein POI nach mehreren API-Anfragen gefunden.");
         }
+
+        return objectMapper.valueToTree(poiToDelivery(fetchAndEnrichPoi(poi)));
     }
 
-    public List<PoiCollectionDTO> collectNearbyArticles(double lat, double lon, int radius) {
-        List<PoiCollectionDTO> nearbyArticles = new ArrayList<>();
-        int maxRadius = 1000;
 
-        do {
-            JsonNode nearbyArticlesNode = fetchNearbyArticles(lat, lon, radius);
-
-            if (nearbyArticlesNode == null) {
-                throw new RuntimeException("Error fetching nearby articles");
-            }
-
-            JsonNode geosearchNode = nearbyArticlesNode.path("query").path("geosearch");
-
-            if (geosearchNode.isArray() && geosearchNode.size() > 0) {
-                geosearchNode.forEach(obj -> {
-                    if (obj.has("pageid") && obj.has("title") && obj.has("lat") && obj.has("lon")) {
-                        nearbyArticles.add(new PoiCollectionDTO(
-                                obj.path("pageid").asText(),
-                                obj.path("title").asText(),
-                                obj.path("lat").asDouble(),
-                                obj.path("lon").asDouble()
-                        ));
-                    }
-                });
-            } else if (radius <= maxRadius) {
-                radius += 20;
-            } else {
-                break;
-            }
-        } while (nearbyArticles.isEmpty());
-
-        return nearbyArticles;
+    private Poi fetchAndEnrichPoi(Poi poi) {
+        if (isPoiComplete(poi)) {
+            return poi;
+        }
+        JsonNode articleData = poiApiService.fetchArticleById(poi.getIdAtSource());
+        if (articleData != null) {
+            updatePoiWithArticleData(poi, articleData);
+            poiRepositoryService.saveOrUpdatePoi(poi);
+        }
+        return poi;
     }
 
-    public void saveCollectionToDatabase(List<PoiCollectionDTO> collection) {
-        List<Poi> newPois = new ArrayList<>();
-
-        if (collection.size() > 0) {
-            for (PoiCollectionDTO collectionItem : collection) {
-                Poi poi = new Poi(
-                        collectionItem.getPageid(),
-                        collectionItem.getTitle(),
-                        collectionItem.getLatitude(),
-                        collectionItem.getLongitude()
-                );
-
-                if (!poiCrudRepository.existsByIdAtSource(poi.getIdAtSource())) {
-                    newPois.add(poi);
-                }
-            }
-            if (!newPois.isEmpty()) {
-                poiCrudRepository.saveAll(newPois);
-            }
-        } else throw new RuntimeException("Error saving empty collection");
+    private void updatePoiWithArticleData(Poi poi, JsonNode articleData) {
+        JsonNode pageNode = articleData.path("query").path("pages").path(poi.getIdAtSource());
+        poi.setBody(pageNode.path("extract").asText());
+        poi.setPoi_image(pageNode.path("thumbnail").path("source").asText());
+        poi.setUrl(pageNode.path("canonicalurl").asText());
     }
 
-    public String getRandomPageIdFromCollection(List<PoiCollectionDTO> poiCollection) {
-        if (poiCollection.size() > 0) {
-            int x = (int) (Math.random() * poiCollection.size());
-            PoiCollectionDTO randomPoi = poiCollection.get(x);
-            return randomPoi.getPageid();
-        } else throw new RuntimeException("Cannot create Random from empty article list");
+
+    private Poi getRandomFromList(List<Poi> pois) {
+        return getRandomElement(pois);
     }
 
-    public JsonNode getRandomPoiByCoordinates(double lat, double lon) {
-        List<PoiCollectionDTO> poiCollection = collectNearbyArticles(lat, lon, 200);
-        String randomPageId = getRandomPageIdFromCollection(poiCollection);
-        saveCollectionToDatabase(poiCollection);
-        JsonNode randomPoi = fetchArticleById(randomPageId);
-        return deliverCoreValues(randomPoi, randomPageId, lat, lon);
+    private String getRandomPageIdFromCollection(List<PoiCollectionDTO> poiCollection) {
+        PoiCollectionDTO randomDto = getRandomElement(poiCollection);
+        if (randomDto == null) {
+            throw new RuntimeException("Cannot create Random from empty article list");
+        }
+        return randomDto.getPageid();
+    }
+
+    private PoiDeliveryDTO poiToDelivery(Poi poi) {
+        return new PoiDeliveryDTO(
+                poi.getTitle(),
+                poi.getIdAtSource(),
+                poi.getBody(),
+                poi.getLatitude(),
+                poi.getLongitude(),
+                poi.getUrl(),
+                poi.getPoi_image()
+        );
     }
 
     public JsonNode hardcodedPoi() {
@@ -163,57 +121,23 @@ public class PoiService {
                 "https://cdn.vuetifyjs.com/images/cards/sunshine.jpg"
         );
 
+
         return objectMapper.valueToTree(hardcodedPoi);
     }
 
-    public JsonNode deliverCoreValues(JsonNode json, String pageId, double latitude, double longitude) {
-        PoiDeliveryDTO coreValues = new PoiDeliveryDTO(
-                json.path("query").path("pages").path(pageId).path("title").asText(),
-                pageId,
-                json.path("query").path("pages").path(pageId).path("extract").asText().replace("\n", " "),
-                latitude,
-                longitude,
-                json.path("query").path("pages").path(pageId).path("canonicalurl").asText(),
-                json.path("query").path("pages").path(pageId).path("thumbnail").path("source").asText()
-        );
-        return objectMapper.valueToTree(coreValues);
+    public JsonNode createNewPoi(JsonNode poiToCreate) {
+        Poi newPoi = new Poi(
+                poiToCreate.path("title").asText(),
+                poiToCreate.path("body").asText(),
+                poiToCreate.path("latitude").asDouble(),
+                poiToCreate.path("longitude").asDouble(),
+                poiToCreate.path("image").asText(),
+                poiToCreate.path("url").asText()
+                );
+
+        poiRepositoryService.saveOrUpdatePoi(newPoi); // Speichern in die DB
+
+        return objectMapper.valueToTree(newPoi); // Als JSON zurückgeben
     }
-
-
-    public Poi createAndSavePoiToDatabase(PoiCreationDTO userGeneratedPoi) {
-        Poi poi = new Poi(
-                userGeneratedPoi.getTitle(),
-                userGeneratedPoi.getBody(),
-                userGeneratedPoi.getLatitude(),
-                userGeneratedPoi.getLongitude()
-        );
-
-        String hasUrl = userGeneratedPoi.getUrl();
-        String hasImage = userGeneratedPoi.getImageUrl();
-
-        if (!hasUrl.isEmpty()) {
-            poi.setUrl(hasUrl);
-        }
-        if (!hasImage.isEmpty()) {
-            poi.setPoi_image(hasImage);
-        }
-
-        poiCrudRepository.save(poi);
-    }
-
-    public JsonNode userGeneratedPoi(Poi poi) {
-        PoiDeliveryDTO values = new PoiDeliveryDTO(
-                poi.getTitle(),
-                "",
-                poi.getBody(),
-                poi.getLatitude(),
-                poi.getLongitude(),
-                poi.getUrl(),
-                poi.getPoi_image()
-        );
-
-        return objectMapper.valueToTree(values);
-    }
-
 
 }

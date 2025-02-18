@@ -35,9 +35,9 @@ public class PoiController {
     }
 
     @GetMapping("/random")
-    public ResponseEntity<JsonNode> getRandom(@RequestParam double lat, @RequestParam double lon) {
+    public ResponseEntity<JsonNode> getRandom(@RequestParam double lat, @RequestParam double lon, @RequestParam int radius) {
         try {
-            JsonNode randomJson = poiService.getRandomPoiByCoordinates(lat, lon);
+            JsonNode randomJson = poiService.findOrFetchPoi(lat, lon, radius);
             return ResponseEntity.ok(randomJson);
         } catch (Exception e) {
             ObjectNode errorJson = new ObjectMapper().createObjectNode();

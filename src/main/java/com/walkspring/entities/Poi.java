@@ -66,4 +66,13 @@ public class Poi {
 
 //    Constructor für usergenerierte POIs
 
+
+    public Poi(String title, String body, double latitude, double longitude, String poi_image, String url) {
+        this.title = title;
+        this.body = body;
+        this.latitude = latitude;
+        this.longitude = longitude;
+        this.poi_image = poi_image;
+        this.url = url;
+    }
 }
