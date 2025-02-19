@@ -5,11 +5,15 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 @Entity
+@EntityListeners(AuditingEntityListener.class)
 @NoArgsConstructor
 @Getter
 @Setter
@@ -33,21 +37,18 @@ public class Poi {
 
     private String poi_image;
 
-    @Column(nullable = true, updatable = false, columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
-    private LocalDateTime created_at;
+    @CreatedDate
+    @Column(updatable = false)
+    private Instant createdAt;
 
-    private LocalDateTime updated_at;
+    @LastModifiedDate
+    private Instant updatedAt;
 
-//    @ManyToOne
-//    @JoinColumn(name = "source_api")
-//    private SourceApi source_api;
-//
-//    @ManyToOne
-//    @JoinColumn(name = "created_by_user")
-//    private User creator;
+    @OneToMany(mappedBy ="poi")
+    private List<PoiCheckin> poiCheckins;
 
     @Column(unique = true, length = 255)
-    private String idAtSource; // ACHTUNG: Das ist NICHT die fortlaufende Datenbank-ID, sondern die Page-ID von Wikipedia-Artikeln
+    private String pageid; // ACHTUNG: Das ist NICHT die fortlaufende Datenbank-ID, sondern die Page-ID von Wikipedia-Artikeln (schreibt sich auch mit kleinem i)
 
     @Column(length = 2083)
     private String url;
@@ -58,9 +59,9 @@ public class Poi {
     @Enumerated(EnumType.STRING)
     private ActivityStatus status;
 
-// Constructor für Datenbankspeicherung mit den "nötigsten" Spalten
-    public Poi(String idAtSource, String title, double latitude, double longitude) {
-        this.idAtSource = idAtSource;
+    // Constructor für Datenbankspeicherung mit den "nötigsten" Spalten
+    public Poi(String pageid, String title, double latitude, double longitude) {
+        this.pageid = pageid;
         this.title = title;
         this.latitude = latitude;
         this.longitude = longitude;

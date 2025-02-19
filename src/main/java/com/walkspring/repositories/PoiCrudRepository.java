@@ -11,7 +11,7 @@ import java.util.List;
 @Repository
 public interface PoiCrudRepository extends CrudRepository<Poi, Integer> {
 
-    boolean existsByIdAtSource(String idAtSource);
+    boolean existsByPageid(String pageid);
 
 
     @Query(value = """

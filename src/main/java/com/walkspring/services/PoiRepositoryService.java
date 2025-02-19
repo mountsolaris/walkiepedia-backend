@@ -14,7 +14,6 @@ public class PoiRepositoryService {
 
     private final PoiCrudRepository poiCrudRepository;
 
-    @Autowired
     public PoiRepositoryService(PoiCrudRepository poiCrudRepository) {
         this.poiCrudRepository = poiCrudRepository;
     }
@@ -28,8 +27,8 @@ public class PoiRepositoryService {
         poiCrudRepository.save(poi);
     }
 
-    public boolean existsByIdAtSource(String idAtSource) {
-        return poiCrudRepository.existsByIdAtSource(idAtSource);
+    public boolean existsByPageid(String pageid) {
+        return poiCrudRepository.existsByPageid(pageid);
     }
 
     public void saveCollectionToDatabase(List<PoiCollectionDTO> collection) {
@@ -42,7 +41,7 @@ public class PoiRepositoryService {
         for (PoiCollectionDTO collectionItem : collection) {
             String pageId = collectionItem.getPageid();
 
-            if (!poiCrudRepository.existsByIdAtSource(pageId)) {
+            if (!poiCrudRepository.existsByPageid(pageId)) {
                 newPois.add(new Poi(
                         pageId,
                         collectionItem.getTitle(),

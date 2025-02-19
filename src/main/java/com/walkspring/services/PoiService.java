@@ -68,7 +68,7 @@ public class PoiService {
         if (isPoiComplete(poi)) {
             return poi;
         }
-        JsonNode articleData = poiApiService.fetchArticleById(poi.getIdAtSource());
+        JsonNode articleData = poiApiService.fetchArticleById(poi.getPageid());
         if (articleData != null) {
             updatePoiWithArticleData(poi, articleData);
             poiRepositoryService.saveOrUpdatePoi(poi);
@@ -77,7 +77,7 @@ public class PoiService {
     }
 
     private void updatePoiWithArticleData(Poi poi, JsonNode articleData) {
-        JsonNode pageNode = articleData.path("query").path("pages").path(poi.getIdAtSource());
+        JsonNode pageNode = articleData.path("query").path("pages").path(poi.getPageid());
         poi.setBody(pageNode.path("extract").asText());
         poi.setPoi_image(pageNode.path("thumbnail").path("source").asText());
         poi.setUrl(pageNode.path("canonicalurl").asText());
@@ -101,7 +101,7 @@ public class PoiService {
     private PoiDeliveryDTO poiToDelivery(Poi poi) {
         return new PoiDeliveryDTO(
                 poi.getTitle(),
-                poi.getIdAtSource(),
+                poi.getPageid(),
                 poi.getBody(),
                 poi.getLatitude(),
                 poi.getLongitude(),
@@ -121,6 +121,9 @@ public class PoiService {
                 "https://cdn.vuetifyjs.com/images/cards/sunshine.jpg"
         );
 
+        Poi testpoi = new Poi("Poi", "Poisen", 48.2012, 16.1912);
+        poiRepositoryService.saveOrUpdatePoi(testpoi);
+        System.out.println(testpoi.toString());
 
         return objectMapper.valueToTree(hardcodedPoi);
     }
