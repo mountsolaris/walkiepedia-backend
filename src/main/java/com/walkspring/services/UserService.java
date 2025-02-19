@@ -42,6 +42,8 @@ public class UserService {
         User user = getUserByUsernameOrEmail(loginDTO);
         String username = user.getUsername();
 
+        String temp = loginDTO.getPassword();
+
         authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, loginDTO.getPassword()));
 
         String jwt = tokenService.generateTokenWithClaims(user);
