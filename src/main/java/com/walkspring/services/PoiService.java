@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.walkspring.dtos.poi.PoiCollectionDTO;
 import com.walkspring.dtos.poi.PoiDeliveryDTO;
 import com.walkspring.entities.Poi;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,12 +14,12 @@ public class PoiService {
 
     private final PoiApiService poiApiService;
     private final PoiRepositoryService poiRepositoryService;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper;
 
-    @Autowired
-    public PoiService(PoiApiService poiApiService, PoiRepositoryService poiRepositoryService) {
+    public PoiService(PoiApiService poiApiService, PoiRepositoryService poiRepositoryService, ObjectMapper objectMapper) {
         this.poiApiService = poiApiService;
         this.poiRepositoryService = poiRepositoryService;
+        this.objectMapper = objectMapper;
     }
 
     private <T> T getRandomElement(List<T> list) {
@@ -38,7 +37,7 @@ public class PoiService {
 
     public JsonNode findOrFetchPoi(double lat, double lon, int radius) {
         List<Poi> nearbyPois = poiRepositoryService.getNearbyPois(lat, lon, radius);
-        int maxAttempts = 3; // Maximal 3 Versuche mit größerem Radius
+        int maxAttempts = 5;
         int attempts = 0;
 
         while (nearbyPois.size() < 4 && attempts < maxAttempts) {
@@ -49,9 +48,8 @@ public class PoiService {
                 nearbyPois = poiRepositoryService.getNearbyPois(lat, lon, radius);
             }
 
-            // Falls immer noch zu wenige POIs da sind, Radius vergrößern
             if (nearbyPois.size() < 4) {
-                radius *= 1.5; // Radius um 50% vergrößern
+                radius *= 1.5;
                 attempts++;
             }
         }
@@ -59,7 +57,7 @@ public class PoiService {
         Poi poi = getRandomFromList(nearbyPois);
 
         if (poi == null) {
-            throw new RuntimeException("Fehler: Kein POI nach mehreren API-Anfragen gefunden.");
+            throw new RuntimeException("No POI was found after " + maxAttempts + " attempts".);
         }
 
         return objectMapper.valueToTree(poiToDelivery(fetchAndEnrichPoi(poi)));
@@ -90,13 +88,15 @@ public class PoiService {
         return getRandomElement(pois);
     }
 
-    private String getRandomPageIdFromCollection(List<PoiCollectionDTO> poiCollection) {
+/*
+        --- derzeit nicht gebrauchte methode ---
+        private String getRandomPageIdFromCollection(List<PoiCollectionDTO> poiCollection) {
         PoiCollectionDTO randomDto = getRandomElement(poiCollection);
         if (randomDto == null) {
             throw new RuntimeException("Cannot create Random from empty article list");
         }
         return randomDto.getPageid();
-    }
+    }*/
 
     private PoiDeliveryDTO poiToDelivery(Poi poi) {
         return new PoiDeliveryDTO(
