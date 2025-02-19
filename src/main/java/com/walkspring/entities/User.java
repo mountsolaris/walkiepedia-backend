@@ -52,6 +52,9 @@ public class User implements UserDetails {
     @Enumerated(value = EnumType.STRING)
     private ActivityStatus status;
 
+    @OneToMany(mappedBy ="user")
+    private List<PoiCheckin> poiCheckins;
+
     public User(String username, String email, String password, UserRole userRole) {
         this.username = username;
         this.email = email;

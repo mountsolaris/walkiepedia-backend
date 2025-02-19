@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @NoArgsConstructor
@@ -51,7 +52,8 @@ public class Poi {
     @Column(length = 2083)
     private String url;
 
-    private int checkins;
+    @OneToMany(mappedBy = "poi")
+    private List<PoiCheckin> PoiCheckinList;
 
     @Enumerated(EnumType.STRING)
     private ActivityStatus status;
