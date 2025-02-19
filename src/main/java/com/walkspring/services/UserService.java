@@ -3,6 +3,7 @@ package com.walkspring.services;
 import com.walkspring.dtos.AuthDTO;
 import com.walkspring.dtos.LoginDTO;
 import com.walkspring.dtos.RegisterDTO;
+import com.walkspring.dtos.UserDTO;
 import com.walkspring.entities.User;
 import com.walkspring.enums.UserRole;
 import com.walkspring.exceptions.EmptyOptionalException;
@@ -16,6 +17,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -93,6 +96,32 @@ public class UserService {
             throw new UsernameNotFoundException("Kein entsprechender User in der Datenbank gefunden!");
         }
         return user;
+    }
+
+    public List<UserDTO> getAllUsers(){
+        List <User> userList = userCrudRepository.findAll();
+        List<UserDTO> userDTOList = new ArrayList<>();
+        for (User user : userList) {
+            userDTOList.add(new UserDTO(user.getUserId(),user.getUsername(), user.getEmail()));
+        }
+        return userDTOList;
+    }
+
+    public UserDTO deleteUser(int userId){
+        Optional<User> userOptional = userCrudRepository.findById(userId);
+        User user = getUserFromOptional(userOptional);
+        UserDTO userDTO = new UserDTO(user.getUserId(), user.getUsername(), user.getEmail());
+        userCrudRepository.delete(user);
+        return userDTO;
+    }
+
+    public UserDTO editUser(int userId, UserDTO userDTO){
+        Optional<User> userOptional = userCrudRepository.findById(userId);
+        User user = getUserFromOptional(userOptional);
+        user.setUsername(userDTO.getUsername());
+        user.setEmail(userDTO.getEmail());
+        userCrudRepository.save(user);
+        return new UserDTO(user.getUserId(), user.getUsername(), user.getEmail());
     }
 }
 
