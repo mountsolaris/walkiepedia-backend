@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @NoArgsConstructor
@@ -51,7 +52,8 @@ public class Poi {
     @Column(length = 2083)
     private String url;
 
-    private int checkins;
+    @OneToMany(mappedBy = "poi")
+    private List<PoiCheckin> PoiCheckinList;
 
     @Enumerated(EnumType.STRING)
     private ActivityStatus status;
@@ -62,5 +64,17 @@ public class Poi {
         this.title = title;
         this.latitude = latitude;
         this.longitude = longitude;
+    }
+
+//    Constructor für usergenerierte POIs
+
+
+    public Poi(String title, String body, double latitude, double longitude, String poi_image, String url) {
+        this.title = title;
+        this.body = body;
+        this.latitude = latitude;
+        this.longitude = longitude;
+        this.poi_image = poi_image;
+        this.url = url;
     }
 }
