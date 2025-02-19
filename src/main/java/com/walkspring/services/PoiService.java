@@ -57,7 +57,7 @@ public class PoiService {
         Poi poi = getRandomFromList(nearbyPois);
 
         if (poi == null) {
-            throw new RuntimeException("No POI was found after " + maxAttempts + " attempts".);
+            throw new RuntimeException("No POI was found after " + attempts + " attempts.");
         }
 
         return objectMapper.valueToTree(poiToDelivery(fetchAndEnrichPoi(poi)));
