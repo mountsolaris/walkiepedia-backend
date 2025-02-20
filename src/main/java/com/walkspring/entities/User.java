@@ -1,5 +1,6 @@
 package com.walkspring.entities;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.walkspring.enums.ActivityStatus;
 import com.walkspring.enums.UserRole;
 import jakarta.persistence.*;
@@ -60,8 +61,9 @@ public class User implements UserDetails {
     @Enumerated(value = EnumType.STRING)
     private ActivityStatus status;
 
-    @OneToMany(mappedBy ="user")
-    private List<PoiCheckin> poiCheckins;
+    @OneToMany(mappedBy ="user", cascade = CascadeType.ALL)
+    @JsonManagedReference
+    private List<Checkin> checkins;
 
     public User(String username, String email, String password, UserRole userRole) {
         this.username = username;

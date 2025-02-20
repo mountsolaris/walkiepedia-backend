@@ -121,8 +121,15 @@ public class PoiService {
                 "https://cdn.vuetifyjs.com/images/cards/sunshine.jpg"
         );
 
+        Poi coderspoi = new Poi(
+                hardcodedPoi.getPageId(),
+                hardcodedPoi.getTitle(),
+                hardcodedPoi.getLatitude(),
+                hardcodedPoi.getLongitude()
+        );
         Poi testpoi = new Poi("Poi", "Poisen", 48.2012, 16.1912);
         poiRepositoryService.saveOrUpdatePoi(testpoi);
+        poiRepositoryService.saveOrUpdatePoi(coderspoi);
         System.out.println(testpoi.toString());
 
         return objectMapper.valueToTree(hardcodedPoi);

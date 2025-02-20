@@ -1,0 +1,50 @@
+package com.walkspring.controller;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.walkspring.dtos.checkin.CheckinRequestDTO;
+import com.walkspring.services.CheckinService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.repository.query.Param;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("api/checkin")
+@RequiredArgsConstructor
+public class CheckinController {
+
+    @Autowired
+    private final CheckinService checkinService;
+
+    @PostMapping()
+    public ResponseEntity<JsonNode> checkin(@RequestBody CheckinRequestDTO checkinRequest) {
+       try {
+           JsonNode checkin = checkinService.checkinToPoiRequest(checkinRequest
+           );
+           return ResponseEntity.status(HttpStatus.CREATED).body(checkin);
+       }
+       catch (Exception e) {
+           ObjectNode errorCheckin = new ObjectMapper().createObjectNode();
+           errorCheckin.put("error", "Fehler: " + e.getMessage());
+
+           return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                   .body(errorCheckin);
+       }
+    }
+
+ /* Das JSON für die Codersbay (zuerst mit /codersbay aktivieren) sieht so aus:
+ {
+ "latitude": 48.18487979280497,
+ "longitude": 16.421012727226096,
+ "note": "Hier ist es schön!"
+ "visible": true
+ }
+ */
+
+
+
+}

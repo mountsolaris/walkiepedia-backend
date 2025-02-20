@@ -1,27 +1,34 @@
-package com.walkspring.entities;
+package com.walkspring.dtos.checkin;
 
+import com.walkspring.entities.Poi;
+import com.walkspring.entities.User;
 import com.walkspring.enums.CheckinStatus;
-import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.LastModifiedDate;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
 
-@Entity
-@EntityListeners(AuditingEntityListener.class)
+@AllArgsConstructor
 @NoArgsConstructor
 @Getter
 @Setter
-//Weitere Constructors notwendig?
+public class CheckinResponseDTO {
 
-@IdClass(PoiCheckin_PK.class)
-public class PoiCheckin {
+    private Poi poi;
+    private User user;
+    private String note;
+    private LocalDateTime visitedAt = LocalDateTime.now();
+    private CheckinStatus visibility;
+
+}
+
+/*
+
+
+@IdClass(Checkin_PK.class)
+public class Checkin {
 
     @Id
     @ManyToOne
@@ -48,3 +55,5 @@ public class PoiCheckin {
     private CheckinStatus visibility;
 
 }
+
+ */

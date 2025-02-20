@@ -7,12 +7,13 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface PoiCrudRepository extends CrudRepository<Poi, Integer> {
 
     boolean existsByPageid(String pageid);
-
+    Optional<Poi> findByLatitudeAndLongitude(double latitude, double longitude);
 
     @Query(value = """
  SELECT * FROM POI p

@@ -1,5 +1,6 @@
 package com.walkspring.entities;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.walkspring.enums.ActivityStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -45,7 +46,7 @@ public class Poi {
     private Instant updatedAt;
 
     @OneToMany(mappedBy ="poi")
-    private List<PoiCheckin> poiCheckins;
+    private List<Checkin> checkins;
 
     @Column(unique = true, length = 255)
     private String pageid; // ACHTUNG: Das ist NICHT die fortlaufende Datenbank-ID, sondern die Page-ID von Wikipedia-Artikeln (schreibt sich auch mit kleinem i)
@@ -53,8 +54,9 @@ public class Poi {
     @Column(length = 2083)
     private String url;
 
-    @OneToMany(mappedBy = "poi")
-    private List<PoiCheckin> PoiCheckinList;
+    @OneToMany(mappedBy = "poi", cascade = CascadeType.ALL)
+    @JsonManagedReference
+    private List<Checkin> checkinList;
 
     @Enumerated(EnumType.STRING)
     private ActivityStatus status;
