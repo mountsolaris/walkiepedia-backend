@@ -1,7 +1,6 @@
 package com.walkspring.entities;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.walkspring.enums.CheckinStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -46,12 +45,14 @@ public class Checkin {
     @LastModifiedDate
     private Instant updatedAt;
 
-    @Enumerated(EnumType.STRING)
-    private CheckinStatus visibility;
+//    @Enumerated(EnumType.STRING)
+//    private CheckinStatus visibility;
 
-    public Checkin(Poi poi, String note, CheckinStatus visibility) {
+    private boolean visible;
+
+    public Checkin(Poi poi, String note, boolean visible) {
         this.poi = poi;
         this.note = note;
-        this.visibility = visibility;
+        this.visible = visible;
     }
 }

@@ -48,7 +48,7 @@ public class Poi {
     @OneToMany(mappedBy ="poi")
     private List<Checkin> checkins;
 
-    @Column(unique = true, length = 255)
+    @Column(length = 255) // hatte ich zuerst auf unique=true, um doppeltes Speichern zu verhindern, evtl. unnötig
     private String pageid; // ACHTUNG: Das ist NICHT die fortlaufende Datenbank-ID, sondern die Page-ID von Wikipedia-Artikeln (schreibt sich auch mit kleinem i)
 
     @Column(length = 2083)

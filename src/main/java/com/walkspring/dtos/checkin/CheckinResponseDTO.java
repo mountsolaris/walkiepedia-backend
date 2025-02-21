@@ -20,7 +20,7 @@ public class CheckinResponseDTO {
     private User user;
     private String note;
     private LocalDateTime visitedAt = LocalDateTime.now();
-    private CheckinStatus visibility;
+    private boolean visible;
 
 }
 

@@ -57,7 +57,7 @@ public class CheckinService {
                 checkin.getUser(),
                 checkin.getNote(),
                 checkin.getVisitedAt(),
-                checkin.getVisibility()
+                checkin.isVisible()
         );
         return dto;
     }
@@ -68,12 +68,13 @@ public class CheckinService {
         Checkin checkin = new Checkin(
                 poi,
                 dto.getNote(),
-                CheckinStatus.UNDISCLOSED
+                dto.isVisible()
         );
 
-        if (dto.isVisible()) {
-            checkin.setVisibility(CheckinStatus.DISCLOSED);
-        }
+//        if (dto.isVisible()) {
+//            checkin.setVisibility(CheckinStatus.DISCLOSED);
+//        }
+
         return checkin;
     }
 
