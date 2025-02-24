@@ -22,18 +22,44 @@ public class CheckinController {
 
     @PostMapping()
     public ResponseEntity<JsonNode> checkin(@RequestBody CheckinRequestDTO checkinRequest) {
-       try {
-           JsonNode checkin = checkinService.checkinToPoiRequest(checkinRequest
-           );
-           return ResponseEntity.status(HttpStatus.CREATED).body(checkin);
-       }
-       catch (Exception e) {
-           ObjectNode errorCheckin = new ObjectMapper().createObjectNode();
-           errorCheckin.put("error", "Fehler: " + e.getMessage());
+        try {
+            JsonNode checkin = checkinService.checkinToPoiRequest(checkinRequest);
+            return ResponseEntity.status(HttpStatus.CREATED).body(checkin);
+        } catch (Exception e) {
+            ObjectNode errorCheckin = new ObjectMapper().createObjectNode();
+            errorCheckin.put("error", "Fehler: " + e.getMessage());
 
-           return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                   .body(errorCheckin);
-       }
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(errorCheckin);
+        }
+    }
+
+    @GetMapping("/user")
+    public ResponseEntity<JsonNode> checkinsOfUser() {
+        try {
+            JsonNode checkins = checkinService.findCheckinsOfUser();
+            return ResponseEntity.status(HttpStatus.OK).body(checkins);
+        } catch (Exception e) {
+            ObjectNode errorCheckin = new ObjectMapper().createObjectNode();
+            errorCheckin.put("error", "Fehler: " + e.getMessage());
+
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(errorCheckin);
+        }
+    }
+
+    @GetMapping("/poi")
+    public ResponseEntity<JsonNode> checkinsOfPoi(@RequestParam double latitude, @RequestParam double longitude) {
+        try {
+            JsonNode checkins = checkinService.findCheckinsOfPoi(latitude, longitude);
+            return ResponseEntity.status(HttpStatus.OK).body(checkins);
+        } catch (Exception e) {
+            ObjectNode errorCheckin = new ObjectMapper().createObjectNode();
+            errorCheckin.put("error", "Fehler: " + e.getMessage());
+
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(errorCheckin);
+        }
     }
 
  /* Das JSON für die Codersbay (zuerst mit /codersbay aktivieren) sieht so aus:
@@ -44,7 +70,6 @@ public class CheckinController {
  "visible": true
  }
  */
-
 
 
 }

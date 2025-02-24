@@ -1,8 +1,9 @@
 package com.walkspring.dtos.checkin;
 
+import com.walkspring.dtos.poi.PoiDeliveryDTO;
+import com.walkspring.dtos.user.UserResponseDTO;
 import com.walkspring.entities.Poi;
 import com.walkspring.entities.User;
-import com.walkspring.enums.CheckinStatus;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -16,8 +17,8 @@ import java.time.LocalDateTime;
 @Setter
 public class CheckinResponseDTO {
 
-    private Poi poi;
-    private User user;
+    private PoiDeliveryDTO poi;
+    private UserResponseDTO user;
     private String note;
     private LocalDateTime visitedAt = LocalDateTime.now();
     private boolean visible;

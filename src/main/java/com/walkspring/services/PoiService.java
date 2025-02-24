@@ -98,7 +98,7 @@ public class PoiService {
         return randomDto.getPageid();
     }*/
 
-    private PoiDeliveryDTO poiToDelivery(Poi poi) {
+    public PoiDeliveryDTO poiToDelivery(Poi poi) {
         return new PoiDeliveryDTO(
                 poi.getTitle(),
                 poi.getPageid(),

@@ -3,6 +3,7 @@ package com.walkspring.services;
 import com.walkspring.dtos.AuthDTO;
 import com.walkspring.dtos.LoginDTO;
 import com.walkspring.dtos.RegisterDTO;
+import com.walkspring.dtos.user.UserResponseDTO;
 import com.walkspring.entities.User;
 import com.walkspring.enums.UserRole;
 import com.walkspring.exceptions.EmptyOptionalException;
@@ -94,5 +95,10 @@ public class UserService {
         }
         return user;
     }
+
+    public UserResponseDTO userToDTO(User user) {
+        return new UserResponseDTO(user.getUsername(), user.getUserImage());
+    }
+
 }
 

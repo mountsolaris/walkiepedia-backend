@@ -45,9 +45,6 @@ public class Checkin {
     @LastModifiedDate
     private Instant updatedAt;
 
-//    @Enumerated(EnumType.STRING)
-//    private CheckinStatus visibility;
-
     private boolean visible;
 
     public Checkin(Poi poi, String note, boolean visible) {

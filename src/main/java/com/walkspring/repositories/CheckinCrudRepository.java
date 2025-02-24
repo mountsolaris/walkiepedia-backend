@@ -6,13 +6,14 @@ import com.walkspring.entities.Checkin_PK;
 import com.walkspring.entities.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface CheckinCrudRepository extends JpaRepository<Checkin, Checkin_PK> {
 
     boolean existsByUserAndPoi(User user, Poi poi);
 
-    Optional<Checkin> findByUser(User user);
+    List<Checkin> findByUser(User user);
 
-    Optional<Checkin> findByPoi(Poi poi);
+    List<Checkin> findByPoi(Poi poi);
 }
