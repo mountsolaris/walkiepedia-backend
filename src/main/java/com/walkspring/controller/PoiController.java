@@ -3,6 +3,7 @@ package com.walkspring.controller;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.walkspring.services.PoiApiService;
 import com.walkspring.services.PoiService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -19,6 +20,8 @@ public class PoiController {
     @Autowired
     private PoiService poiService;
     private ObjectMapper objectMapper = new ObjectMapper();
+    @Autowired
+    private PoiApiService poiApiService;
 
     @GetMapping("/codersbay")
     public ResponseEntity<JsonNode> getCodersbay() {
@@ -38,6 +41,21 @@ public class PoiController {
     public ResponseEntity<JsonNode> getRandom(@RequestParam double lat, @RequestParam double lon, @RequestParam int radius) {
         try {
             JsonNode randomJson = poiService.findOrFetchPoi(lat, lon, radius);
+            return ResponseEntity.ok(randomJson);
+        } catch (Exception e) {
+            ObjectNode errorJson = new ObjectMapper().createObjectNode();
+            errorJson.put("error", "Fehler: " + e.getMessage());
+
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(errorJson);
+        }
+    }
+
+    @GetMapping("/random/en")
+    public ResponseEntity<JsonNode> getRandomEnglish(@RequestParam double lat, @RequestParam double lon, @RequestParam int radius) {
+        poiApiService.setWebClientToEnglish();
+        try {
+            JsonNode randomJson = poiService.findOrFetchEnglishPoi(lat, lon, radius);
             return ResponseEntity.ok(randomJson);
         } catch (Exception e) {
             ObjectNode errorJson = new ObjectMapper().createObjectNode();

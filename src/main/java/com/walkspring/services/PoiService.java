@@ -7,6 +7,7 @@ import com.walkspring.dtos.poi.PoiDeliveryDTO;
 import com.walkspring.entities.Poi;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -89,6 +90,35 @@ public class PoiService {
     }
 
 /*
+    public JsonNode findOrFetchEnglishPoi(double lat, double lon, int radius) {
+        List<PoiCollectionDTO> englishCollection = new ArrayList<>();
+        List<Poi> englishPois = new ArrayList<>();
+        int maxAttempts = 5;
+        int attempts = 0;
+
+        while (englishCollection.size() < 4 && attempts < maxAttempts) {
+            List<PoiCollectionDTO> collectedArticles = poiApiService.collectNearbyArticles(lat, lon, radius);
+            englishCollection.addAll(collectedArticles);
+
+            if (englishPois.size() < 4) {
+                radius *= 1.5;
+                attempts++;
+            }
+
+            PoiCollectionDTO finalCollect = getRandomFromList(collectedArticles);
+        }
+
+        Poi englishPoi = getRandomFromList(englishPois);
+
+        if (englishPoi == null) {
+            throw new RuntimeException("No POI was found after " + attempts + " attempts.");
+        }
+
+        return objectMapper.valueToTree(poiToDelivery(englishPoi));
+    }
+*/
+
+/*
         --- derzeit nicht gebrauchte methode ---
         private String getRandomPageIdFromCollection(List<PoiCollectionDTO> poiCollection) {
         PoiCollectionDTO randomDto = getRandomElement(poiCollection);
@@ -143,7 +173,7 @@ public class PoiService {
                 poiToCreate.path("longitude").asDouble(),
                 poiToCreate.path("image").asText(),
                 poiToCreate.path("url").asText()
-                );
+        );
 
         poiRepositoryService.saveOrUpdatePoi(newPoi); // Speichern in die DB
 

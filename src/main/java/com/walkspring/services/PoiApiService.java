@@ -11,10 +11,16 @@ import java.util.List;
 @Service
 public class PoiApiService {
 
-    private final WebClient webClient;
+    private WebClient webClient;
+    private final WebClient.Builder webClientBuilder;
 
     public PoiApiService(WebClient.Builder webClientBuilder) {
+        this.webClientBuilder = webClientBuilder;
         this.webClient = webClientBuilder.baseUrl("https://de.wikipedia.org/w/api.php").build();
+    }
+
+    public void setWebClientToEnglish() {
+        this.webClient = webClientBuilder.baseUrl("https://en.wikipedia.org/w/api.php").build();
     }
 
     public JsonNode fetchNearbyArticles(double lat, double lon, int radius) {
