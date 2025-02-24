@@ -3,16 +3,16 @@ package com.walkspring.controller;
 import com.walkspring.dtos.AuthDTO;
 import com.walkspring.dtos.LoginDTO;
 import com.walkspring.dtos.RegisterDTO;
+import com.walkspring.dtos.UserDTO;
 import com.walkspring.exceptions.UserAlreadyExistsException;
 import com.walkspring.services.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("api/auth")
@@ -53,5 +53,26 @@ public class AuthController {
             return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         }
         return new ResponseEntity<>(authDTO, HttpStatus.CREATED);
+    }
+
+    @GetMapping("/allUsers")
+    public ResponseEntity<?> getAllUsers(){
+        return new ResponseEntity<>(userService.getAllUsers(), HttpStatus.OK);
+    }
+
+    @DeleteMapping("/deleteUser/{userId}")
+    public ResponseEntity<?> deleteUser(@PathVariable int userId) {
+        try {
+            UserDTO userDTO = userService.deleteUser(userId);
+            return ResponseEntity.ok(userDTO);
+        } catch (Exception e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @PutMapping("/editUser/{userId}")
+    public ResponseEntity<UserDTO> editUser(@PathVariable int userId, @RequestBody UserDTO userDTO){
+        UserDTO userDTO1 = userService.editUser(userId, userDTO);
+        return new ResponseEntity<>(userDTO1, HttpStatus.OK);
     }
 }
