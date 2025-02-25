@@ -53,9 +53,10 @@ public class PoiController {
 
     @GetMapping("/random/en")
     public ResponseEntity<JsonNode> getRandomEnglish(@RequestParam double lat, @RequestParam double lon, @RequestParam int radius) {
-        poiApiService.setWebClientToEnglish();
         try {
-            JsonNode randomJson = poiService.findOrFetchEnglishPoi(lat, lon, radius);
+            poiApiService.setWebClientToEnglish();
+            JsonNode randomJson = poiService.fetchEnglishPoi(lat, lon, radius);
+            poiApiService.setWebClientToGerman();
             return ResponseEntity.ok(randomJson);
         } catch (Exception e) {
             ObjectNode errorJson = new ObjectMapper().createObjectNode();

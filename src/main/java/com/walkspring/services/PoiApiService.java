@@ -23,6 +23,10 @@ public class PoiApiService {
         this.webClient = webClientBuilder.baseUrl("https://en.wikipedia.org/w/api.php").build();
     }
 
+    public void setWebClientToGerman() {
+        this.webClient = webClientBuilder.baseUrl("https://de.wikipedia.org/w/api.php").build();
+    }
+
     public JsonNode fetchNearbyArticles(double lat, double lon, int radius) {
         try {
             return webClient.get()

@@ -89,10 +89,8 @@ public class PoiService {
         return getRandomElement(pois);
     }
 
-/*
-    public JsonNode findOrFetchEnglishPoi(double lat, double lon, int radius) {
+    public JsonNode fetchEnglishPoi(double lat, double lon, int radius) {
         List<PoiCollectionDTO> englishCollection = new ArrayList<>();
-        List<Poi> englishPois = new ArrayList<>();
         int maxAttempts = 5;
         int attempts = 0;
 
@@ -100,23 +98,25 @@ public class PoiService {
             List<PoiCollectionDTO> collectedArticles = poiApiService.collectNearbyArticles(lat, lon, radius);
             englishCollection.addAll(collectedArticles);
 
-            if (englishPois.size() < 4) {
+            if (englishCollection.size() < 4) {
                 radius *= 1.5;
                 attempts++;
             }
-
-            PoiCollectionDTO finalCollect = getRandomFromList(collectedArticles);
         }
-
-        Poi englishPoi = getRandomFromList(englishPois);
-
-        if (englishPoi == null) {
+        if (englishCollection == null) {
             throw new RuntimeException("No POI was found after " + attempts + " attempts.");
         }
-
+        PoiCollectionDTO finalCollect = getRandomElement(englishCollection);
+        Poi englishPoi = new Poi(
+                finalCollect.getPageid(),
+                finalCollect.getTitle(),
+                finalCollect.getLatitude(),
+                finalCollect.getLongitude()
+        );
+        JsonNode articleData = poiApiService.fetchArticleById(englishPoi.getPageid());
+        updatePoiWithArticleData(englishPoi, articleData);
         return objectMapper.valueToTree(poiToDelivery(englishPoi));
     }
-*/
 
 /*
         --- derzeit nicht gebrauchte methode ---
@@ -157,7 +157,7 @@ public class PoiService {
                 hardcodedPoi.getLatitude(),
                 hardcodedPoi.getLongitude()
         );
-        Poi testpoi = new Poi("Poi", "Poisen", 48.2012, 16.1912);
+        Poi testpoi = new Poi("Poi-ID", "Poi of Interest", 48.2012, 16.1912);
         poiRepositoryService.saveOrUpdatePoi(testpoi);
         poiRepositoryService.saveOrUpdatePoi(coderspoi);
         System.out.println(testpoi.toString());
