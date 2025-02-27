@@ -17,8 +17,8 @@ import java.time.LocalDateTime;
 @Setter
 public class CheckinResponseDTO {
 
-    private PoiDeliveryDTO poi;
-    private UserResponseDTO user;
+    private String poi;
+    private String user;
     private String note;
     private LocalDateTime visitedAt = LocalDateTime.now();
     private boolean visible;

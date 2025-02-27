@@ -40,20 +40,17 @@ public class PoiService {
         List<Poi> nearbyPois = poiRepositoryService.getNearbyPois(lat, lon, radius);
         int maxAttempts = 5;
         int attempts = 0;
-
-        while (nearbyPois.size() < 4 && attempts < maxAttempts) {
+        do {
             List<PoiCollectionDTO> collectedArticles = poiApiService.collectNearbyArticles(lat, lon, radius);
-
-            if (!collectedArticles.isEmpty()) {
-                poiRepositoryService.saveCollectionToDatabase(collectedArticles);
-                nearbyPois = poiRepositoryService.getNearbyPois(lat, lon, radius);
-            }
-
             if (nearbyPois.size() < 4) {
                 radius *= 1.5;
                 attempts++;
             }
-        }
+            if (!collectedArticles.isEmpty()) {
+                poiRepositoryService.saveCollectionToDatabase(collectedArticles);
+                nearbyPois = poiRepositoryService.getNearbyPois(lat, lon, radius);
+            }
+        } while (nearbyPois.size() < 4 && attempts < maxAttempts);
 
         Poi poi = getRandomFromList(nearbyPois);
 
