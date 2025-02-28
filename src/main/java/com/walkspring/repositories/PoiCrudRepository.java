@@ -13,23 +13,24 @@ import java.util.Optional;
 public interface PoiCrudRepository extends CrudRepository<Poi, Integer> {
 
     boolean existsByPageid(String pageid);
+
     Optional<Poi> findByLatitudeAndLongitude(double latitude, double longitude);
 
+    public void deletePoiByLatitudeAndLongitude(double latitude, double longitude);
+
     @Query(value = """
- SELECT * FROM POI p
-    WHERE 111.111 * DEGREES(ACOS(LEAST(1.0,
-               COS(RADIANS(p.LATITUDE)) * COS(RADIANS(:latitude))
-               * COS(RADIANS(p.LONGITUDE - :longitude))
-               + SIN(RADIANS(p.LATITUDE)) * SIN(RADIANS(:latitude))))) < :radius
-    ORDER BY 111.111 * DEGREES(ACOS(LEAST(1.0,
-               COS(RADIANS(p.LATITUDE)) * COS(RADIANS(:latitude))
-               * COS(RADIANS(p.LONGITUDE - :longitude))
-               + SIN(RADIANS(p.LATITUDE)) * SIN(RADIANS(:latitude)))))
-    """, nativeQuery = true)
-
-
+            SELECT * FROM POI p
+               WHERE 111.111 * DEGREES(ACOS(LEAST(1.0,
+                          COS(RADIANS(p.LATITUDE)) * COS(RADIANS(:latitude))
+                          * COS(RADIANS(p.LONGITUDE - :longitude))
+                          + SIN(RADIANS(p.LATITUDE)) * SIN(RADIANS(:latitude))))) < :radius
+               ORDER BY 111.111 * DEGREES(ACOS(LEAST(1.0,
+                          COS(RADIANS(p.LATITUDE)) * COS(RADIANS(:latitude))
+                          * COS(RADIANS(p.LONGITUDE - :longitude))
+                          + SIN(RADIANS(p.LATITUDE)) * SIN(RADIANS(:latitude)))))
+               """, nativeQuery = true)
     List<Poi> findPoisNearLocation(@Param("latitude") double latitude,
-                                        @Param("longitude") double longitude,
-                                        @Param("radius") double radius);
+                                   @Param("longitude") double longitude,
+                                   @Param("radius") double radius);
 
 }

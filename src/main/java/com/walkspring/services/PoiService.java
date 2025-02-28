@@ -33,7 +33,7 @@ public class PoiService {
                 && poi.getBody() != null && !poi.getBody().isEmpty()
                 && poi.getLatitude() != 0
                 && poi.getLongitude() != 0
-                && poi.getPoi_image() != null && !poi.getPoi_image().isEmpty();
+                && poi.getPoiImage() != null && !poi.getPoiImage().isEmpty();
     }
 
     public JsonNode findOrFetchPoi(double lat, double lon, int radius) {
@@ -77,7 +77,7 @@ public class PoiService {
     private void updatePoiWithArticleData(Poi poi, JsonNode articleData) {
         JsonNode pageNode = articleData.path("query").path("pages").path(poi.getPageid());
         poi.setBody(pageNode.path("extract").asText());
-        poi.setPoi_image(pageNode.path("thumbnail").path("source").asText());
+        poi.setPoiImage(pageNode.path("thumbnail").path("source").asText());
         poi.setUrl(pageNode.path("canonicalurl").asText());
     }
 
@@ -133,7 +133,7 @@ public class PoiService {
                 poi.getLatitude(),
                 poi.getLongitude(),
                 poi.getUrl(),
-                poi.getPoi_image()
+                poi.getPoiImage()
         );
     }
 

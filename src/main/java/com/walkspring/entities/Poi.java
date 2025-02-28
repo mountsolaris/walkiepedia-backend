@@ -22,7 +22,7 @@ public class Poi {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int poi_id;
+    private int poiId;
 
     @Column(nullable = false)
     private double latitude;
@@ -36,7 +36,7 @@ public class Poi {
     @Column(nullable = true, length = 1000)
     private String body;
 
-    private String poi_image;
+    private String poiImage;
 
     @CreatedDate
     @Column(updatable = false)
@@ -72,12 +72,12 @@ public class Poi {
 //    Constructor für usergenerierte POIs
 
 
-    public Poi(String title, String body, double latitude, double longitude, String poi_image, String url) {
+    public Poi(String title, String body, double latitude, double longitude, String poiImage, String url) {
         this.title = title;
         this.body = body;
         this.latitude = latitude;
         this.longitude = longitude;
-        this.poi_image = poi_image;
+        this.poiImage = poiImage;
         this.url = url;
     }
 }

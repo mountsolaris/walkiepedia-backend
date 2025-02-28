@@ -7,7 +7,6 @@ import com.walkspring.dtos.checkin.CheckinRequestDTO;
 import com.walkspring.services.CheckinService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -46,6 +45,16 @@ public class CheckinController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(errorCheckin);
         }
+    }
+
+    @DeleteMapping()
+    public ResponseEntity<Void> deleteCheckins(
+            @RequestParam(required = false) String username,
+            @RequestParam(required = false) Double latitude,
+            @RequestParam(required = false) Double longitude) {
+
+        checkinService.deleteCheckins(username, latitude, longitude);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/poi")

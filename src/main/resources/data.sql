@@ -7,6 +7,9 @@ VALUES ('joe', 'joe@mail.joe', '$2a$12$2uEGeFxYQpZg2qHIRDXHtuLBfALBy4S7WoUJnI2RR
 INSERT INTO Poi (latitude, longitude, title, body, url)
 VALUES (48.18487979280497, 16.421012727226096, 'CodersBay', 'Die Coders.Bay Vienna ist wunderschön',
         'https://www.codersbay.wien');
+INSERT INTO Poi (latitude, longitude, title, body, url)
+VALUES (48.0, 16.0, 'Ort der ganzen Zahlen', 'Kurze Koordinaten sind wunderschön.',
+        'https://www.stadt.wien');
 --
 -- INSERT INTO Users (username, email, password, user_Role, enabled, status)
 -- VALUES

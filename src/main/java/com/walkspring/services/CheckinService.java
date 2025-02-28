@@ -9,6 +9,7 @@ import com.walkspring.entities.Checkin;
 import com.walkspring.entities.User;
 import com.walkspring.repositories.CheckinCrudRepository;
 import com.walkspring.repositories.PoiCrudRepository;
+import com.walkspring.repositories.UserCrudRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,16 +27,18 @@ public class CheckinService {
     private final ObjectMapper jacksonObjectMapper;
     private final UserService userService;
     private final PoiService poiService;
+    private final UserCrudRepository userCrudRepository;
 
     public CheckinService(PoiCrudRepository poiCrudRepository,
                           CheckinCrudRepository checkinCrudRepository,
-                          AuthenticatedUserService authenticatedUserService, ObjectMapper jacksonObjectMapper, UserService userService, PoiService poiService) {
+                          AuthenticatedUserService authenticatedUserService, ObjectMapper jacksonObjectMapper, UserService userService, PoiService poiService, UserCrudRepository userCrudRepository) {
         this.poiCrudRepository = poiCrudRepository;
         this.checkinCrudRepository = checkinCrudRepository;
         this.authenticatedUserService = authenticatedUserService;
         this.jacksonObjectMapper = jacksonObjectMapper;
         this.userService = userService;
         this.poiService = poiService;
+        this.userCrudRepository = userCrudRepository;
     }
 
     @Transactional
@@ -54,7 +57,7 @@ public class CheckinService {
             throw new RuntimeException("User not logged in");
         }
 
-        if (!checkinCrudRepository.existsByUserAndPoi(user, poi)) {
+        if (!checkinCrudRepository.existsByPoiAndUser(poi, user)) {
             Checkin checkin = new Checkin();
             checkin.setUser(user);
             checkin.setPoi(poi);
@@ -107,6 +110,32 @@ public class CheckinService {
         return jacksonObjectMapper.valueToTree(userCheckins);
     }
 
+    public void deleteCheckins(String username, Double latitude, Double longitude) {
+        User user;
+        if (username == null) {
+            user = authenticatedUserService.getAuthenticatedUser();
+        } else {
+            user = userCrudRepository.findByUsername(username)
+                    .orElseThrow(() -> new RuntimeException("User not found"));
+        }
+
+        if (user == null && latitude!= null && longitude != null) {
+            Poi poi = poiCrudRepository.findByLatitudeAndLongitude(latitude, longitude)
+                    .orElseThrow(() -> new RuntimeException("Poi not found"));
+            checkinCrudRepository.deleteAllByPoi(poi);
+        }
+
+        if (latitude != null && longitude != null) {
+            Poi poi = poiCrudRepository.findByLatitudeAndLongitude(latitude, longitude)
+                    .orElseThrow(() -> new RuntimeException("POI not found"));
+
+            checkinCrudRepository.deleteByPoiAndUser(poi, user);
+        } else {
+            checkinCrudRepository.deleteAllByUser(user);
+        }
+    }
+
+
     public JsonNode findCheckinsOfPoi(double latitude, double longitude) {
         Poi poi = poiCrudRepository.findByLatitudeAndLongitude(latitude, longitude)
                 .orElseThrow(() -> new RuntimeException("Poi by coordinates not found"));
@@ -122,6 +151,12 @@ public class CheckinService {
 
         return jacksonObjectMapper.valueToTree(poiCheckins);
     }
+
+// ALT:
+//    public JsonNode deleteCheckinsOfPoi(double lat, double lon) {
+//        Poi poiOfCheckin = poiCrudRepository.findByLatitudeAndLongitude(lat, lon);
+//        checkinCrudRepository.deleteByPoi(poiOfCheckin);
+//    }
 
 }
 

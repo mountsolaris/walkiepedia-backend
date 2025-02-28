@@ -24,7 +24,7 @@ public class Checkin {
 
     @Id
     @ManyToOne
-    @JoinColumn(name = "poi_id")
+    @JoinColumn(name = "poiId")
     @JsonBackReference
     private Poi poi;
 
