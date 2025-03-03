@@ -39,8 +39,8 @@ public class ImageUploadController {
     }
 
 
-    @PostMapping("/images")
-    public ResponseEntity<String> uploadImage(@RequestParam("file") MultipartFile file) {
+    @PostMapping("/images/{poiId}")
+    public ResponseEntity<String> uploadImage(@RequestParam("file") MultipartFile file, @PathVariable int poiId) {
         String contentType = file.getContentType();
         System.out.println("contentType: " + contentType);
         if (!contentType.equals("image/jpeg") && !contentType.equals("image/png")) {

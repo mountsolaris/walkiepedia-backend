@@ -10,9 +10,9 @@ import java.time.LocalDateTime;
 @Setter
 public class CheckinResponseDTO {
 
-    private final String poi;
-    private final String user;
-    private int image;
+    private CheckinPoiDTO checkinPoi;
+    private final int userId;
+    private int imageId;
     private String note;
     private final LocalDateTime visitedAt;
     private final boolean visible;

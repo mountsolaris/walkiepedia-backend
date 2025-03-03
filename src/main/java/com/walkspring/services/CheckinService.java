@@ -2,6 +2,7 @@ package com.walkspring.services;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.walkspring.dtos.checkin.CheckinPoiDTO;
 import com.walkspring.dtos.checkin.CheckinRequestDTO;
 import com.walkspring.dtos.checkin.CheckinResponseDTO;
 import com.walkspring.entities.Poi;
@@ -10,6 +11,7 @@ import com.walkspring.entities.User;
 import com.walkspring.repositories.CheckinCrudRepository;
 import com.walkspring.repositories.PoiCrudRepository;
 import com.walkspring.repositories.UserCrudRepository;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,17 +43,12 @@ public class CheckinService {
         this.userCrudRepository = userCrudRepository;
     }
 
-    @Transactional
-    public CheckinResponseDTO checkinToPoi(CheckinRequestDTO checkinRequest) {
+    public CheckinResponseDTO checkinToPoi(Authentication authentication, CheckinRequestDTO checkinRequest) {
         Poi poi = checkinFromDTO(checkinRequest).getPoi();
         String note = checkinRequest.getNote();
         boolean visible = checkinRequest.isVisible();
 
-//       Alt:
-//        Poi poi = poiCrudRepository.findById(id)
-//                .orElseThrow(() -> new RuntimeException("Poi not found"));
-
-        User user = authenticatedUserService.getAuthenticatedUser();
+        User user = authenticatedUserService.getAuthenticatedUser(authentication);
 
         if (user == null) {
             throw new RuntimeException("User not logged in");
@@ -69,9 +66,12 @@ public class CheckinService {
     }
 
     public CheckinResponseDTO checkinToDTO(Checkin checkin) {
+
+        CheckinPoiDTO checkinPoiDTO = checkinPoiToPoiDTO(checkin.getPoi());
+
         CheckinResponseDTO dto = new CheckinResponseDTO(
-                checkin.getPoi().getTitle(),
-                checkin.getUser().getUsername(),
+                checkinPoiDTO,
+                checkin.getUser().getUserId(),
                 checkin.getCheckinImage() != null ? checkin.getCheckinImage().getImageId() : 0,
                 checkin.getNote() != null ? checkin.getNote() : "",
                 checkin.getVisitedAt(),
@@ -79,6 +79,10 @@ public class CheckinService {
         );
 
         return dto;
+    }
+
+    public CheckinPoiDTO checkinPoiToPoiDTO(Poi poi) {
+        return new CheckinPoiDTO(poi.getPoiId(), poi.getTitle(), poi.getBody());
     }
 
     public Checkin checkinFromDTO(CheckinRequestDTO dto) {
@@ -92,33 +96,26 @@ public class CheckinService {
         return checkin;
     }
 
-    public JsonNode checkinToPoiRequest(CheckinRequestDTO checkinRequest) {
-        CheckinResponseDTO response = checkinToPoi(checkinRequest);
+    public JsonNode checkinToPoiRequest(Authentication authentication, CheckinRequestDTO checkinRequest) {
+        CheckinResponseDTO response = checkinToPoi(authentication, checkinRequest);
         return jacksonObjectMapper.valueToTree(response);
     }
 
-    public JsonNode findCheckinsOfUser() {
-        User user = authenticatedUserService.getAuthenticatedUser();
+    public List<CheckinResponseDTO> findCheckinsOfUser(Authentication authentication) {
+        User user = authenticatedUserService.getAuthenticatedUser(authentication);
         if (user == null) {
             throw new RuntimeException("User not logged in");
         }
         List<Checkin> foundCheckins = checkinCrudRepository.findByUser(user);
         List<CheckinResponseDTO> userCheckins = new ArrayList<>();
 
-        if (!foundCheckins.isEmpty()) {
-            foundCheckins.forEach(obj -> userCheckins.add(checkinToDTO(obj)));
-        }
-        return jacksonObjectMapper.valueToTree(userCheckins);
+        foundCheckins.forEach(checkin -> userCheckins.add(checkinToDTO(checkin)));
+
+        return userCheckins;
     }
 
-    public void deleteCheckins(String username, Double latitude, Double longitude) {
-        User user;
-        if (username == null) {
-            user = authenticatedUserService.getAuthenticatedUser();
-        } else {
-            user = userCrudRepository.findByUsername(username)
-                    .orElseThrow(() -> new RuntimeException("User not found"));
-        }
+    public void deleteCheckins(Authentication authentication, Double latitude, Double longitude) {
+        User user = authenticatedUserService.getAuthenticatedUser(authentication);
 
         if (user == null && latitude!= null && longitude != null) {
             Poi poi = poiCrudRepository.findByLatitudeAndLongitude(latitude, longitude)

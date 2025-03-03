@@ -3,6 +3,7 @@ package com.walkspring.services;
 import com.walkspring.entities.User;
 import com.walkspring.interfaces.AuthenticatedUserFacade;
 import com.walkspring.repositories.UserCrudRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -10,15 +11,12 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 @Service
-public class AuthenticatedUserService implements AuthenticatedUserFacade {
+@RequiredArgsConstructor
+public class AuthenticatedUserService {
 
-    @Autowired
-    private UserCrudRepository userCrudRepository;
+    private final UserCrudRepository userCrudRepository;
 
-    @Override
-    public User getAuthenticatedUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
+    public User getAuthenticatedUser(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
             throw new UsernameNotFoundException("Found no authenticated user.");
         }

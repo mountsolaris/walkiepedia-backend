@@ -4,12 +4,16 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.walkspring.dtos.checkin.CheckinRequestDTO;
+import com.walkspring.dtos.checkin.CheckinResponseDTO;
 import com.walkspring.services.CheckinService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("api/checkin")
@@ -20,9 +24,9 @@ public class CheckinController {
     private final CheckinService checkinService;
 
     @PostMapping()
-    public ResponseEntity<JsonNode> checkin(@RequestBody CheckinRequestDTO checkinRequest) {
+    public ResponseEntity<JsonNode> checkin(Authentication authentication, @RequestBody CheckinRequestDTO checkinRequest) {
         try {
-            JsonNode checkin = checkinService.checkinToPoiRequest(checkinRequest);
+            JsonNode checkin = checkinService.checkinToPoiRequest(authentication, checkinRequest);
             return ResponseEntity.status(HttpStatus.CREATED).body(checkin);
         } catch (Exception e) {
             ObjectNode errorCheckin = new ObjectMapper().createObjectNode();
@@ -34,26 +38,24 @@ public class CheckinController {
     }
 
     @GetMapping("/user")
-    public ResponseEntity<JsonNode> checkinsOfUser() {
+    public ResponseEntity<List<CheckinResponseDTO>> checkinsOfUser(Authentication authentication) {
         try {
-            JsonNode checkins = checkinService.findCheckinsOfUser();
-            return ResponseEntity.status(HttpStatus.OK).body(checkins);
+            return ResponseEntity.status(HttpStatus.OK).body(checkinService.findCheckinsOfUser(authentication));
         } catch (Exception e) {
             ObjectNode errorCheckin = new ObjectMapper().createObjectNode();
             errorCheckin.put("error", "Fehler: " + e.getMessage());
-
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(errorCheckin);
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
     }
 
     @DeleteMapping()
     public ResponseEntity<Void> deleteCheckins(
-            @RequestParam(required = false) String username,
             @RequestParam(required = false) Double latitude,
-            @RequestParam(required = false) Double longitude) {
+            @RequestParam(required = false) Double longitude,
+            Authentication authentication
+    ) {
 
-        checkinService.deleteCheckins(username, latitude, longitude);
+        checkinService.deleteCheckins(authentication, latitude, longitude);
         return ResponseEntity.noContent().build();
     }
 
