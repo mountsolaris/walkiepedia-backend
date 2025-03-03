@@ -62,7 +62,7 @@ public class CheckinService {
             checkin.setVisible(visible);
             checkinCrudRepository.save(checkin);
             return checkinToDTO(checkin);
-        } else throw new RuntimeException("Checkin for this POI is already in use.");
+        } else throw new RuntimeException("A checkin for this POI is already listed.");
     }
 
     public CheckinResponseDTO checkinToDTO(Checkin checkin) {
@@ -120,16 +120,19 @@ public class CheckinService {
         if (user == null && latitude!= null && longitude != null) {
             Poi poi = poiCrudRepository.findByLatitudeAndLongitude(latitude, longitude)
                     .orElseThrow(() -> new RuntimeException("Poi not found"));
-            checkinCrudRepository.deleteAllByPoi(poi);
+            List<Checkin> poiCheckins = checkinCrudRepository.findByPoi(poi);
+            checkinCrudRepository.deleteAll(poiCheckins);
         }
 
         if (latitude != null && longitude != null) {
             Poi poi = poiCrudRepository.findByLatitudeAndLongitude(latitude, longitude)
                     .orElseThrow(() -> new RuntimeException("POI not found"));
-
-            checkinCrudRepository.deleteByPoiAndUser(poi, user);
+            Checkin checkin = checkinCrudRepository.findByPoiAndUser(poi, user)
+                    .orElseThrow(() -> new RuntimeException("Checkin by POI and User not found."));
+            checkinCrudRepository.delete(checkin);
         } else {
-            checkinCrudRepository.deleteAllByUser(user);
+            List<Checkin> userCheckins = checkinCrudRepository.findByUser(user);
+            checkinCrudRepository.deleteAll(userCheckins);
         }
     }
 

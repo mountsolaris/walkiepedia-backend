@@ -44,7 +44,7 @@ public class UserService {
     public AuthDTO login(LoginDTO loginDTO){
 
         User user = getUserByUsernameOrEmail(loginDTO);
-        String username = user.getUsername();
+        String username = user.getUsername().toLowerCase();
 
         String temp = loginDTO.getPassword();
 
@@ -54,7 +54,7 @@ public class UserService {
 
         return new AuthDTO(
                 user.getUserId(),
-                user.getUsername(),
+                user.getUsername().toLowerCase(),
                 user.getEmail(),
                 user.getUserRole().getLabel(),
                 jwt);
@@ -64,7 +64,7 @@ public class UserService {
     public AuthDTO register(RegisterDTO registerDTO) throws UserAlreadyExistsException{
 
 
-        User user = new User(registerDTO.getUsername(), registerDTO.getEmail(),/* Das Passwort muss verschlüsselt werden!!*/ passwordEncoder.encode(registerDTO.getPassword()), UserRole.USER);
+        User user = new User(registerDTO.getUsername().toLowerCase(), registerDTO.getEmail(),/* Das Passwort muss verschlüsselt werden!!*/ passwordEncoder.encode(registerDTO.getPassword()), UserRole.USER);
         userCrudRepository.save(user);
 
         String jwt = tokenService.generateTokenWithClaims(user);
@@ -84,7 +84,7 @@ public class UserService {
     // Die zwei folgenden Methoden sind nur fancy um sich leichet zu tun beim auslesen aus der Datenbank und das Option zu überprüfen
     public User getUserByUsernameOrEmail(LoginDTO loginDTO){
         return getUserFromOptional(
-                userCrudRepository.findByUsernameOrEmail(loginDTO.getUsername(), loginDTO.getUsername())
+                userCrudRepository.findByUsernameOrEmail(loginDTO.getUsername().toLowerCase(), null)
         );
     }
 

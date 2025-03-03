@@ -48,21 +48,21 @@ public class ImageUploadController {
         }
         try {
             // Save the file to the directory
-            String filePath = saveImage(file);
+            String filePath = saveImage(file, poiId);
             return ResponseEntity.ok("Image uploaded successfully: " + filePath);
         } catch (IOException e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error uploading image");
         }
     }
 
-    private String saveImage(MultipartFile file) throws IOException {
+    private String saveImage(MultipartFile file, int poiId) throws IOException {
         Path uploadPath = Paths.get(uploadDir);
         if (!Files.exists(uploadPath)) {
             Files.createDirectories(uploadPath);
         }
 
         String fileName = file.getOriginalFilename();
-        Path filePath = uploadPath.resolve(fileName);
+        Path filePath = uploadPath.resolve(poiId + "_" + fileName);
         Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
 
         return filePath.toString();
