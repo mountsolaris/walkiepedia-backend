@@ -10,7 +10,7 @@ import lombok.Setter;
 public class UserResponseDTO {
 
     private String username;
-    private String userImage;
+    private int userImage;
 
 }
 

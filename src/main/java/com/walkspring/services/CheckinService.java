@@ -71,12 +71,13 @@ public class CheckinService {
     public CheckinResponseDTO checkinToDTO(Checkin checkin) {
         CheckinResponseDTO dto = new CheckinResponseDTO(
                 checkin.getPoi().getTitle(),
-                // Hier wird statt des kompletten Users (mit ID, Token etc.) nur ein minimales DTO zurückgegeben:
                 checkin.getUser().getUsername(),
-                checkin.getNote(),
+                checkin.getCheckinImage() != null ? checkin.getCheckinImage().getImageId() : 0,
+                checkin.getNote() != null ? checkin.getNote() : "",
                 checkin.getVisitedAt(),
                 checkin.isVisible()
         );
+
         return dto;
     }
 

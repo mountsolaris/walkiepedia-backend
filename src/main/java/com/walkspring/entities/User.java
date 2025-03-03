@@ -40,6 +40,10 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private String password;
 
+    @OneToOne(cascade = CascadeType.REMOVE)
+    @JoinColumn(name = "image_id")
+    private Image userImage;
+
     @Enumerated(value = EnumType.STRING)
     @Column(nullable = false)
     private UserRole userRole;
@@ -55,13 +59,10 @@ public class User implements UserDetails {
     private Instant updatedAt;
 
     @Column(nullable = true)
-    private String userImage;
-
-    @Column(nullable = true)
     @Enumerated(value = EnumType.STRING)
     private ActivityStatus status;
 
-    @OneToMany(mappedBy ="user", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy ="user", cascade = CascadeType.REMOVE)
     @JsonManagedReference
     private List<Checkin> checkins;
 
@@ -73,7 +74,7 @@ public class User implements UserDetails {
         this.enabled = true;
     }
 
-    //Hier werden die Berechtigungen des USers geladen WICHTIG!!! die Role ist auch eine Berechtigung
+    //Hier werden die Berechtigungen des Users geladen WICHTIG!!! die Role ist auch eine Berechtigung
     //In diesem Beispiel ist die einzige Berechtigung die ein User hat seine Rolle man könnte es aber auch um eigene Berechtigungen erweitern
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

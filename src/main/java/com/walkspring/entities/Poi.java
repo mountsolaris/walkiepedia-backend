@@ -36,7 +36,11 @@ public class Poi {
     @Column(nullable = true, length = 1000)
     private String body;
 
-    private String poiImage;
+    @OneToOne(cascade = CascadeType.REMOVE)
+    @JoinColumn(name = "image_id")
+    private Image poiImage;
+
+    private String poiImageUrl;
 
     @CreatedDate
     @Column(updatable = false)
@@ -45,7 +49,7 @@ public class Poi {
     @LastModifiedDate
     private Instant updatedAt;
 
-    @OneToMany(mappedBy ="poi")
+    @OneToMany(mappedBy = "poi", cascade = CascadeType.REMOVE)
     private List<Checkin> checkins;
 
     @Column(length = 255) // hatte ich zuerst auf unique=true, um doppeltes Speichern zu verhindern, evtl. unnötig
@@ -72,12 +76,12 @@ public class Poi {
 //    Constructor für usergenerierte POIs
 
 
-    public Poi(String title, String body, double latitude, double longitude, String poiImage, String url) {
+    public Poi(String title, String body, double latitude, double longitude, int poiImage, String url) {
         this.title = title;
         this.body = body;
         this.latitude = latitude;
         this.longitude = longitude;
-        this.poiImage = poiImage;
+        this.poiImage = getPoiImage();
         this.url = url;
     }
 }

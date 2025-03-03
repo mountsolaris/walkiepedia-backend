@@ -126,7 +126,7 @@ public class UserService {
     }
 
     public UserResponseDTO userToDTO(User user) {
-        return new UserResponseDTO(user.getUsername(), user.getUserImage());
+        return new UserResponseDTO(user.getUsername(), user.getUserImage() != null ? user.getUserImage().getImageId() : 0);
     }
 
 }

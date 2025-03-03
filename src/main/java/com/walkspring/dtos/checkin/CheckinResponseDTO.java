@@ -1,27 +1,21 @@
 package com.walkspring.dtos.checkin;
 
-import com.walkspring.dtos.poi.PoiDeliveryDTO;
-import com.walkspring.dtos.user.UserResponseDTO;
-import com.walkspring.entities.Poi;
-import com.walkspring.entities.User;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
 @AllArgsConstructor
-@NoArgsConstructor
+@RequiredArgsConstructor
 @Getter
 @Setter
 public class CheckinResponseDTO {
 
-    private String poi;
-    private String user;
+    private final String poi;
+    private final String user;
+    private int image;
     private String note;
-    private LocalDateTime visitedAt = LocalDateTime.now();
-    private boolean visible;
+    private final LocalDateTime visitedAt;
+    private final boolean visible;
 
 }
 

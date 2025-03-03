@@ -31,9 +31,10 @@ public class PoiService {
     private boolean isPoiComplete(Poi poi) {
         return poi.getTitle() != null && !poi.getTitle().isEmpty()
                 && poi.getBody() != null && !poi.getBody().isEmpty()
+                && poi.getPoiImage() != null
                 && poi.getLatitude() != 0
                 && poi.getLongitude() != 0
-                && poi.getPoiImage() != null && !poi.getPoiImage().isEmpty();
+                && poi.getPoiImageUrl() != null && !poi.getPoiImageUrl().isEmpty();
     }
 
     public JsonNode findOrFetchPoi(double lat, double lon, int radius) {
@@ -77,7 +78,7 @@ public class PoiService {
     private void updatePoiWithArticleData(Poi poi, JsonNode articleData) {
         JsonNode pageNode = articleData.path("query").path("pages").path(poi.getPageid());
         poi.setBody(pageNode.path("extract").asText());
-        poi.setPoiImage(pageNode.path("thumbnail").path("source").asText());
+        poi.setPoiImageUrl(pageNode.path("thumbnail").path("source").asText());
         poi.setUrl(pageNode.path("canonicalurl").asText());
     }
 
@@ -128,12 +129,13 @@ public class PoiService {
     public PoiDeliveryDTO poiToDelivery(Poi poi) {
         return new PoiDeliveryDTO(
                 poi.getTitle(),
-                poi.getPageid(),
+                poi.getPageid() != null ? poi.getPageid() : "",
                 poi.getBody(),
+                poi.getPoiImage() != null ? poi.getPoiImage().getImageId() : 0,
                 poi.getLatitude(),
                 poi.getLongitude(),
-                poi.getUrl(),
-                poi.getPoiImage()
+                poi.getUrl() != null ? poi.getUrl() : "",
+                poi.getPoiImageUrl() != null ? poi.getPoiImageUrl() : ""
         );
     }
 
@@ -142,6 +144,7 @@ public class PoiService {
                 "Coders.Bay",
                 "SW2.9",
                 "Die Coders.Bay Vienna ist ein wunderschöner Ort im Herzen des Gasometers. Sie ist bekannt für großartigen Kaffee, ein herrliches Panorama und gesundes Essen. Besondere Aufmerksamkeit erhielt die Coders.Bay im Feber 2025, als die Software-Gruppe 2.9 ihre hervorragend konzipierten und definitiv bug-befreiten Projekte präsentierte. Hugo++!",
+                666,
                 48.18487979280497,
                 16.421012727226096,
                 "https://www.codersbay.wien",
@@ -168,7 +171,7 @@ public class PoiService {
                 poiToCreate.path("body").asText(),
                 poiToCreate.path("latitude").asDouble(),
                 poiToCreate.path("longitude").asDouble(),
-                poiToCreate.path("image").asText(),
+                poiToCreate.path("image").asInt(),
                 poiToCreate.path("url").asText()
         );
 
