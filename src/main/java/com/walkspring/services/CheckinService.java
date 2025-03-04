@@ -82,7 +82,7 @@ public class CheckinService {
     }
 
     public CheckinPoiDTO checkinPoiToPoiDTO(Poi poi) {
-        return new CheckinPoiDTO(poi.getPoiId(), poi.getTitle(), poi.getBody());
+        return new CheckinPoiDTO(poi.getPoiId(), poi.getTitle(), poi.getBody(), poi.getPoiImageUrl());
     }
 
     public Checkin checkinFromDTO(CheckinRequestDTO dto) {
