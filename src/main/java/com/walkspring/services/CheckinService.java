@@ -5,12 +5,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.walkspring.dtos.checkin.CheckinPoiDTO;
 import com.walkspring.dtos.checkin.CheckinRequestDTO;
 import com.walkspring.dtos.checkin.CheckinResponseDTO;
+import com.walkspring.dtos.checkin.CheckinUpdateDTO;
 import com.walkspring.entities.Poi;
 import com.walkspring.entities.Checkin;
 import com.walkspring.entities.User;
 import com.walkspring.repositories.CheckinCrudRepository;
 import com.walkspring.repositories.PoiCrudRepository;
 import com.walkspring.repositories.UserCrudRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
@@ -113,12 +115,15 @@ public class CheckinService {
         return userCheckins;
     }
 
+    @Transactional
     public void deleteCheckinByPoiIdAndUser(String poiId, Authentication authentication) {
         User user = authenticatedUserService.getAuthenticatedUser(authentication);
-        Poi poi = poiCrudRepository.findById(Integer.valueOf(poiId)).orElseThrow(() -> new RuntimeException("Poi not found"));
+        Poi poi = poiCrudRepository.findById(Integer.valueOf(poiId))
+                .orElseThrow(() -> new RuntimeException("Poi not found"));
         checkinCrudRepository.deleteByPoiAndUser(poi, user);
     }
 
+    @Transactional
     public void deleteCheckinsOfActiveUser(Authentication authentication) {
         User user = authenticatedUserService.getAuthenticatedUser(authentication);
         if (user == null) {
@@ -126,6 +131,27 @@ public class CheckinService {
         }
         List<Checkin> foundCheckins = checkinCrudRepository.findByUser(user);
         checkinCrudRepository.deleteAll(foundCheckins);
+    }
+
+    public CheckinResponseDTO updateCheckin(
+            String poiId,
+            CheckinUpdateDTO checkinUpdate,
+            Authentication authentication) {
+        User user = authenticatedUserService.getAuthenticatedUser(authentication);
+        if (user == null) {
+            throw new RuntimeException("User not logged in");
+        }
+        Poi poi = poiCrudRepository.findById(Integer.valueOf(poiId))
+                .orElseThrow(() -> new RuntimeException("Poi not found"));
+
+        Checkin checkin = checkinCrudRepository.findByPoiAndUser(poi, user)
+                .orElseThrow(() -> new RuntimeException("Checkin not found"));
+
+        checkin.setCheckinNote(checkinUpdate.getCheckinNote());
+        checkin.setVisible(checkinUpdate.isVisible());
+//        HIER KOMMT NOCH DER SETTER FÜR DAS IMAGE HIN
+        checkinCrudRepository.save(checkin);
+        return checkinToDTO(checkin);
     }
 
 //    ALT:

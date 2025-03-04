@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.walkspring.dtos.checkin.CheckinRequestDTO;
 import com.walkspring.dtos.checkin.CheckinResponseDTO;
+import com.walkspring.dtos.checkin.CheckinUpdateDTO;
 import com.walkspring.services.CheckinService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -72,6 +73,15 @@ public class CheckinController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(errorCheckin);
         }
+    }
+
+    @PatchMapping("/{poiId}")
+    public ResponseEntity<CheckinResponseDTO> updateCheckin(
+            @PathVariable String poiId,
+            @RequestBody CheckinUpdateDTO checkinUpdate,
+            Authentication authentication) {
+        CheckinResponseDTO response = checkinService.updateCheckin(poiId, checkinUpdate, authentication);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
  /* Das JSON für die Codersbay (zuerst mit /codersbay aktivieren) sieht so aus:
