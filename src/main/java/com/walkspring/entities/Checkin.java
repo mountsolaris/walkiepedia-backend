@@ -5,7 +5,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.hibernate.annotations.Cascade;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -18,7 +17,6 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @Getter
 @Setter
-//Weitere Constructors notwendig?
 
 @IdClass(Checkin_PK.class)
 public class Checkin {
@@ -35,7 +33,7 @@ public class Checkin {
     @JsonBackReference
     private User user;
 
-    private String note;
+    private String checkinNote;
 
     @OneToOne(cascade = CascadeType.REMOVE)
     @JoinColumn(name = "image_id")
@@ -54,7 +52,7 @@ public class Checkin {
 
     public Checkin(Poi poi, String note, boolean visible) {
         this.poi = poi;
-        this.note = note;
+        this.checkinNote = note;
         this.visible = visible;
     }
 }

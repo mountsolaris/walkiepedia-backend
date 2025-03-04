@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -49,6 +50,11 @@ public class Poi {
     @LastModifiedDate
     private Instant updatedAt;
 
+//    @CreatedBy
+//    @ManyToOne
+//    @JoinColumn(name = "created_by_user", nullable = true)
+//    private User createdBy;
+
     @OneToMany(mappedBy = "poi", cascade = CascadeType.REMOVE)
     private List<Checkin> checkins;
 
@@ -76,12 +82,11 @@ public class Poi {
 //    Constructor für usergenerierte POIs
 
 
-    public Poi(String title, String body, double latitude, double longitude, int poiImage, String url) {
+    public Poi(String title, String body, double latitude, double longitude, String url) {
         this.title = title;
         this.body = body;
         this.latitude = latitude;
         this.longitude = longitude;
-        this.poiImage = getPoiImage();
         this.url = url;
     }
 }

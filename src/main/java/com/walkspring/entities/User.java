@@ -62,6 +62,10 @@ public class User implements UserDetails {
     @Enumerated(value = EnumType.STRING)
     private ActivityStatus status;
 
+//    @OneToMany(mappedBy = "createdBy")
+//    @JoinColumn
+//    private List<Poi> poiCreated;
+
     @OneToMany(mappedBy ="user", cascade = CascadeType.REMOVE)
     @JsonManagedReference
     private List<Checkin> checkins;

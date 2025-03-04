@@ -3,7 +3,6 @@ package com.walkspring.services;
 import com.walkspring.dtos.poi.PoiCollectionDTO;
 import com.walkspring.entities.Poi;
 import com.walkspring.repositories.PoiCrudRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -25,6 +24,11 @@ public class PoiRepositoryService {
 
     public void saveOrUpdatePoi(Poi poi) {
         poiCrudRepository.save(poi);
+    }
+
+    public Poi getPoiByCoordinates(double lat, double lon) {
+        return poiCrudRepository.findByLatitudeAndLongitude(lat, lon)
+                .orElseThrow(() -> new RuntimeException("No Poi found with coordinates " + lat + ", " + lon));
     }
 
     public boolean existsByPageid(String pageid) {
@@ -55,4 +59,14 @@ public class PoiRepositoryService {
             poiCrudRepository.saveAll(newPois);
         }
     }
+
 }
+/*
+    private final String title;
+    private final String body;
+    private final double latitude;
+    private final double longitude;
+    private String url;
+    private String imageUrl;
+    private Image poiImage;
+ */

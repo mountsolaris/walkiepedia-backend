@@ -48,15 +48,16 @@ public class CheckinController {
         }
     }
 
-    @DeleteMapping()
-    public ResponseEntity<Void> deleteCheckins(
-            @RequestParam(required = false) Double latitude,
-            @RequestParam(required = false) Double longitude,
-            Authentication authentication
-    ) {
+    @DeleteMapping("/user")
+    public ResponseEntity<String> deleteCheckinsOfUser(Authentication authentication) {
+        checkinService.deleteCheckinsOfActiveUser(authentication);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
 
-        checkinService.deleteCheckins(authentication, latitude, longitude);
-        return ResponseEntity.noContent().build();
+    @DeleteMapping("/{poiId}")
+    public ResponseEntity<Void> deleteCheckins(@PathVariable String poiId, Authentication authentication) {
+        checkinService.deleteCheckinByPoiIdAndUser(poiId, authentication);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
     @GetMapping("/poi")

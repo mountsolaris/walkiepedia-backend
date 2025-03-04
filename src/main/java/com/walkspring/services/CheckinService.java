@@ -13,7 +13,6 @@ import com.walkspring.repositories.PoiCrudRepository;
 import com.walkspring.repositories.UserCrudRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -58,7 +57,7 @@ public class CheckinService {
             Checkin checkin = new Checkin();
             checkin.setUser(user);
             checkin.setPoi(poi);
-            checkin.setNote(note);
+            checkin.setCheckinNote(note);
             checkin.setVisible(visible);
             checkinCrudRepository.save(checkin);
             return checkinToDTO(checkin);
@@ -73,7 +72,7 @@ public class CheckinService {
                 checkinPoiDTO,
                 checkin.getUser().getUserId(),
                 checkin.getCheckinImage() != null ? checkin.getCheckinImage().getImageId() : 0,
-                checkin.getNote() != null ? checkin.getNote() : "",
+                checkin.getCheckinNote() != null ? checkin.getCheckinNote() : "",
                 checkin.getVisitedAt(),
                 checkin.isVisible()
         );
@@ -114,27 +113,43 @@ public class CheckinService {
         return userCheckins;
     }
 
-    public void deleteCheckins(Authentication authentication, Double latitude, Double longitude) {
+    public void deleteCheckinByPoiIdAndUser(String poiId, Authentication authentication) {
         User user = authenticatedUserService.getAuthenticatedUser(authentication);
-
-        if (user == null && latitude!= null && longitude != null) {
-            Poi poi = poiCrudRepository.findByLatitudeAndLongitude(latitude, longitude)
-                    .orElseThrow(() -> new RuntimeException("Poi not found"));
-            List<Checkin> poiCheckins = checkinCrudRepository.findByPoi(poi);
-            checkinCrudRepository.deleteAll(poiCheckins);
-        }
-
-        if (latitude != null && longitude != null) {
-            Poi poi = poiCrudRepository.findByLatitudeAndLongitude(latitude, longitude)
-                    .orElseThrow(() -> new RuntimeException("POI not found"));
-            Checkin checkin = checkinCrudRepository.findByPoiAndUser(poi, user)
-                    .orElseThrow(() -> new RuntimeException("Checkin by POI and User not found."));
-            checkinCrudRepository.delete(checkin);
-        } else {
-            List<Checkin> userCheckins = checkinCrudRepository.findByUser(user);
-            checkinCrudRepository.deleteAll(userCheckins);
-        }
+        Poi poi = poiCrudRepository.findById(Integer.valueOf(poiId)).orElseThrow(() -> new RuntimeException("Poi not found"));
+        checkinCrudRepository.deleteByPoiAndUser(poi, user);
     }
+
+    public void deleteCheckinsOfActiveUser(Authentication authentication) {
+        User user = authenticatedUserService.getAuthenticatedUser(authentication);
+        if (user == null) {
+            throw new RuntimeException("User not logged in");
+        }
+        List<Checkin> foundCheckins = checkinCrudRepository.findByUser(user);
+        checkinCrudRepository.deleteAll(foundCheckins);
+    }
+
+//    ALT:
+//    public void deleteCheckins(Authentication authentication, Double latitude, Double longitude) {
+//        User user = authenticatedUserService.getAuthenticatedUser(authentication);
+//
+//        if (user == null && latitude!= null && longitude != null) {
+//            Poi poi = poiCrudRepository.findByLatitudeAndLongitude(latitude, longitude)
+//                    .orElseThrow(() -> new RuntimeException("Poi not found"));
+//            List<Checkin> poiCheckins = checkinCrudRepository.findByPoi(poi);
+//            checkinCrudRepository.deleteAll(poiCheckins);
+//        }
+//
+//        if (latitude != null && longitude != null) {
+//            Poi poi = poiCrudRepository.findByLatitudeAndLongitude(latitude, longitude)
+//                    .orElseThrow(() -> new RuntimeException("POI not found"));
+//            Checkin checkin = checkinCrudRepository.findByPoiAndUser(poi, user)
+//                    .orElseThrow(() -> new RuntimeException("Checkin by POI and User not found."));
+//            checkinCrudRepository.delete(checkin);
+//        } else {
+//            List<Checkin> userCheckins = checkinCrudRepository.findByUser(user);
+//            checkinCrudRepository.deleteAll(userCheckins);
+//        }
+//    }
 
 
     public JsonNode findCheckinsOfPoi(double latitude, double longitude) {
