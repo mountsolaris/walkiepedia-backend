@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 @Setter
 public class PoiDeliveryDTO {
 
+    private final int poiId;
     private final String title;
     private String pageId;
     private final String body;

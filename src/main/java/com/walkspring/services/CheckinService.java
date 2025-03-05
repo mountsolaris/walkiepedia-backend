@@ -13,6 +13,7 @@ import com.walkspring.repositories.CheckinCrudRepository;
 import com.walkspring.repositories.PoiCrudRepository;
 import com.walkspring.repositories.UserCrudRepository;
 import jakarta.transaction.Transactional;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
@@ -83,7 +84,7 @@ public class CheckinService {
     }
 
     public CheckinPoiDTO checkinPoiToPoiDTO(Poi poi) {
-        return new CheckinPoiDTO(poi.getPoiId(), poi.getTitle(), poi.getBody());
+        return new CheckinPoiDTO(poi.getPoiId(), poi.getTitle(), poi.getBody(), poi.getPoiImageUrl());
     }
 
     public Checkin checkinFromDTO(CheckinRequestDTO dto) {
@@ -177,8 +178,23 @@ public class CheckinService {
 //        }
 //    }
 
+    public List<CheckinResponseDTO> findCheckinsOfPoi(int poiId) {
+        Poi poi = poiCrudRepository.findById(poiId)
+                .orElseThrow(() -> new RuntimeException("Poi with ID " + poiId + " not found"));
 
-    public JsonNode findCheckinsOfPoi(double latitude, double longitude) {
+        List<Checkin> foundCheckins = checkinCrudRepository.findByPoi(poi);
+        List<CheckinResponseDTO> poiCheckins = new ArrayList<>();
+
+        for (Checkin checkin : foundCheckins) {
+            if (checkin.isVisible()) {
+                poiCheckins.add(checkinToDTO(checkin));
+            }
+        }
+
+        return poiCheckins;
+    }
+
+    public JsonNode ALTfindCheckinsOfPoi(double latitude, double longitude) {
         Poi poi = poiCrudRepository.findByLatitudeAndLongitude(latitude, longitude)
                 .orElseThrow(() -> new RuntimeException("Poi by coordinates not found"));
 

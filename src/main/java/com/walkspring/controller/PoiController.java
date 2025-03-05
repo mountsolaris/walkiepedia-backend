@@ -3,10 +3,8 @@ package com.walkspring.controller;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.walkspring.dtos.poi.PoiCustomDTO;
 import com.walkspring.repositories.PoiCrudRepository;
 import com.walkspring.services.PoiApiService;
-import com.walkspring.services.PoiRepositoryService;
 import com.walkspring.services.PoiService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -25,8 +23,6 @@ public class PoiController {
     private PoiApiService poiApiService;
     @Autowired
     private PoiCrudRepository poiCrudRepository;
-    @Autowired
-    private PoiRepositoryService poiRepositoryService;
 
     @GetMapping("/codersbay")
     public ResponseEntity<JsonNode> getCodersbay() {
@@ -72,26 +68,10 @@ public class PoiController {
         }
     }
 
-    @DeleteMapping("/poi")
-    public ResponseEntity<String> delete(@RequestParam double lat, @RequestParam double lon) {
-        poiCrudRepository.deletePoiByLatitudeAndLongitude(lat, lon);
-        return ResponseEntity.status(HttpStatus.OK).body("POI at " + lat + ", " + lon + " deleted.");
+    @DeleteMapping("/{poiId}")
+    public ResponseEntity<String> delete(@PathVariable int poiId) {
+        poiCrudRepository.deletePoiByPoiId(poiId);
+        return ResponseEntity.status(HttpStatus.OK).body("POI deleted.");
     }
-
-    @PostMapping("/poi")
-    public ResponseEntity<String> post(@RequestBody PoiCustomDTO poiToCreate) {
-        poiService.createNewPoi(poiToCreate);
-        return ResponseEntity.status(HttpStatus.CREATED).body("POI created.");
-    }
-
-    @PutMapping("/poi")
-    public ResponseEntity<String> put(
-            @RequestParam double lat,
-            @RequestParam double lon,
-            @RequestBody PoiCustomDTO poiToUpdate) {
-        poiService.updatePoiByCoordinates(lat, lon, poiToUpdate);
-        return ResponseEntity.status(HttpStatus.OK).body("POI updated.");
-    }
-
 
 }

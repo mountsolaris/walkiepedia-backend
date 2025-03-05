@@ -61,17 +61,14 @@ public class CheckinController {
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
-    @GetMapping("/poi")
-    public ResponseEntity<JsonNode> checkinsOfPoi(@RequestParam double latitude, @RequestParam double longitude) {
+    @GetMapping("/poi/{poiId}")
+    public ResponseEntity<List<CheckinResponseDTO>> checkinsOfPoi(@PathVariable int poiId) {
         try {
-            JsonNode checkins = checkinService.findCheckinsOfPoi(latitude, longitude);
-            return ResponseEntity.status(HttpStatus.OK).body(checkins);
+            return ResponseEntity.status(HttpStatus.OK).body(checkinService.findCheckinsOfPoi(poiId));
         } catch (Exception e) {
             ObjectNode errorCheckin = new ObjectMapper().createObjectNode();
             errorCheckin.put("error", "Fehler: " + e.getMessage());
-
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(errorCheckin);
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
     }
 

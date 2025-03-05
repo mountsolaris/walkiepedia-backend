@@ -13,4 +13,5 @@ public class CheckinPoiDTO {
     private int poiId;
     private String poiTitle;
     private String poiBody;
+    private String poiImageUrl;
 }

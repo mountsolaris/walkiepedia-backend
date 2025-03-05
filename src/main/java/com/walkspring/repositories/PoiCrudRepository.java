@@ -18,6 +18,8 @@ public interface PoiCrudRepository extends CrudRepository<Poi, Integer> {
 
     public void deletePoiByLatitudeAndLongitude(double latitude, double longitude);
 
+    public void deletePoiByPoiId(int pageid);
+
     @Query(value = """
             SELECT * FROM POI p
                WHERE 111.111 * DEGREES(ACOS(LEAST(1.0,
