@@ -61,7 +61,7 @@ public class SecurityConfiguration {
                         config.setAllowedOrigins(
                                 List.of("http://localhost:5173"));
                         config.setAllowedMethods(
-                                List.of("GET", "POST", "PUT", "DELETE"));
+                                List.of("GET", "POST", "PUT", "DELETE", "PATCH"));
                         config.setAllowedHeaders(List.of("Authorization", "Content-Type"));  // Erlaubte Header
                         config.setAllowedHeaders(List.of("*"));
                         config.setAllowCredentials(true);

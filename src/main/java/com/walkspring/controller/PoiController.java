@@ -10,10 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 @Controller
 @RequestMapping("/api")
@@ -71,10 +68,10 @@ public class PoiController {
         }
     }
 
-    @DeleteMapping()
-    public ResponseEntity<String> delete(@RequestParam double lat, @RequestParam double lon) {
-        poiCrudRepository.deletePoiByLatitudeAndLongitude(lat, lon);
-        return ResponseEntity.status(HttpStatus.OK).body("POI at " + lat + ", " + lon + " deleted.");
+    @DeleteMapping("/{poiId}")
+    public ResponseEntity<String> delete(@PathVariable int poiId) {
+        poiCrudRepository.deletePoiByPoiId(poiId);
+        return ResponseEntity.status(HttpStatus.OK).body("POI deleted.");
     }
 
 }

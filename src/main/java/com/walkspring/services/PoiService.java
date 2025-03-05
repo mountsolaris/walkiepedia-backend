@@ -128,6 +128,7 @@ public class PoiService {
 
     public PoiDeliveryDTO poiToDelivery(Poi poi) {
         return new PoiDeliveryDTO(
+                poi.getPoiId(),
                 poi.getTitle(),
                 poi.getPageid() != null ? poi.getPageid() : "",
                 poi.getBody(),
@@ -141,6 +142,7 @@ public class PoiService {
 
     public JsonNode hardcodedPoi() {
         PoiDeliveryDTO hardcodedPoi = new PoiDeliveryDTO(
+                29,
                 "Coders.Bay",
                 "SW2.9",
                 "Die Coders.Bay Vienna ist ein wunderschöner Ort im Herzen des Gasometers. Sie ist bekannt für großartigen Kaffee, ein herrliches Panorama und gesundes Essen. Besondere Aufmerksamkeit erhielt die Coders.Bay im Feber 2025, als die Software-Gruppe 2.9 ihre hervorragend konzipierten und definitiv bug-befreiten Projekte präsentierte. Hugo++!",
