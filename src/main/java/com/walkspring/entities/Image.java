@@ -22,6 +22,8 @@ public class Image {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int imageId;
 
+    private String path;
+
     @CreatedDate
     @Column(updatable = false)
     private Instant createdDate;

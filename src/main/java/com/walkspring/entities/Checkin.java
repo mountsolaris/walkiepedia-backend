@@ -24,13 +24,11 @@ public class Checkin {
     @Id
     @ManyToOne
     @JoinColumn(name = "poiId")
-    @JsonBackReference
     private Poi poi;
 
     @Id
     @ManyToOne
     @JoinColumn(name = "userId")
-    @JsonBackReference
     private User user;
 
     private String checkinNote;

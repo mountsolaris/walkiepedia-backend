@@ -117,7 +117,6 @@ public class CheckinService {
         return userCheckins;
     }
 
-    @Transactional
     public void deleteCheckinByPoiIdAndUser(String poiId, Authentication authentication) {
         User user = authenticatedUserService.getAuthenticatedUser(authentication);
         Poi poi = poiCrudRepository.findById(Integer.valueOf(poiId))
@@ -125,7 +124,7 @@ public class CheckinService {
         checkinCrudRepository.deleteByPoiAndUser(poi, user);
     }
 
-    @Transactional
+
     public void deleteCheckinsOfActiveUser(Authentication authentication) {
         User user = authenticatedUserService.getAuthenticatedUser(authentication);
         if (user == null) {
