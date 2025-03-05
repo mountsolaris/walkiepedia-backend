@@ -14,4 +14,6 @@ public class CheckinPoiDTO {
     private String poiTitle;
     private String poiBody;
     private String poiImageUrl;
+    private double latitude;
+    private double longitude;
 }

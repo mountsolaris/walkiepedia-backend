@@ -12,6 +12,7 @@ public class CheckinResponseDTO {
 
     private CheckinPoiDTO checkinPoi;
     private final int userId;
+    private final String username;
     private int imageId;
     private String note;
     private final LocalDateTime visitedAt;

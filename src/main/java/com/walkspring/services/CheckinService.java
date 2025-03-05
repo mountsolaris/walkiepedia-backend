@@ -74,6 +74,7 @@ public class CheckinService {
         CheckinResponseDTO dto = new CheckinResponseDTO(
                 checkinPoiDTO,
                 checkin.getUser().getUserId(),
+                checkin.getUser().getUsername(),
                 checkin.getCheckinImage() != null ? checkin.getCheckinImage().getImageId() : 0,
                 checkin.getCheckinNote() != null ? checkin.getCheckinNote() : "",
                 checkin.getVisitedAt(),
@@ -84,7 +85,7 @@ public class CheckinService {
     }
 
     public CheckinPoiDTO checkinPoiToPoiDTO(Poi poi) {
-        return new CheckinPoiDTO(poi.getPoiId(), poi.getTitle(), poi.getBody(), poi.getPoiImageUrl());
+        return new CheckinPoiDTO(poi.getPoiId(), poi.getTitle(), poi.getBody(), poi.getPoiImageUrl(), poi.getLatitude(), poi.getLongitude());
     }
 
     public Checkin checkinFromDTO(CheckinRequestDTO dto) {
