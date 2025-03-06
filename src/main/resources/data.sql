@@ -10,6 +10,15 @@ VALUES (48.18487979280497, 16.421012727226096, 'CodersBay', 'Die Coders.Bay Vien
 INSERT INTO Poi (latitude, longitude, title, body, url)
 VALUES (48.0, 16.0, 'Ort der ganzen Zahlen', 'Kurze Koordinaten sind wunderschön.',
         'https://www.stadt.wien');
+INSERT INTO Poi (latitude, longitude, title, body, url)
+VALUES (48.186427, 16.421708, 'Evangelisches Gymnasium und Werkschulheim', 'Das Evangelische Gymnasium Wien ist eine private allgemeinbildende höhere Schule in Simmering, dem 11. Wiener Gemeindebezirk; zugleich hat es noch einen speziellen Ausbildungszweig, das Werkschulheim.',
+        'https://www.stadt.wien');
+
+INSERT INTO checkin
+Values(null, 3, 2, true, '2025-03-05', '2025-03-05', '2025-03-05', '');
+insert into checkin
+Values(null, 3, 3, true, '2025-03-05', '2025-03-05', '2025-03-05', '');
+
 --
 -- INSERT INTO Users (username, email, password, user_Role, enabled, status)
 -- VALUES
