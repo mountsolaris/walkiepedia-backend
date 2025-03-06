@@ -8,6 +8,7 @@ import com.walkspring.dtos.poi.PoiDeliveryDTO;
 import com.walkspring.entities.Poi;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,6 +29,9 @@ public class PoiService {
         return list.isEmpty() ? null : list.get((int) (Math.random() * list.size()));
     }
 
+    private boolean isPoiRecent(Poi poi) {
+        return poi.getUpdatedAt() != null && poi.getUpdatedAt().isBefore(Instant.now().minusSeconds(48 * 3600));
+    }
 
     private boolean isPoiComplete(Poi poi) {
         return poi.getTitle() != null && !poi.getTitle().isEmpty()
@@ -65,7 +69,7 @@ public class PoiService {
 
 
     private Poi fetchAndEnrichPoi(Poi poi) {
-        if (isPoiComplete(poi)) {
+        if ((isPoiComplete(poi) && isPoiRecent(poi)) || poi.isUserGenerated()) {
             return poi;
         }
         JsonNode articleData = poiApiService.fetchArticleById(poi.getPageid());
@@ -78,6 +82,7 @@ public class PoiService {
 
     private void updatePoiWithArticleData(Poi poi, JsonNode articleData) {
         JsonNode pageNode = articleData.path("query").path("pages").path(poi.getPageid());
+        poi.setTitle(pageNode.path("title").asText());
         poi.setBody(pageNode.path("extract").asText());
         poi.setPoiImageUrl(pageNode.path("thumbnail").path("source").asText());
         poi.setUrl(pageNode.path("canonicalurl").asText());
@@ -117,15 +122,6 @@ public class PoiService {
         return objectMapper.valueToTree(poiToDelivery(englishPoi));
     }
 
-/*
-        --- derzeit nicht gebrauchte methode ---
-        private String getRandomPageIdFromCollection(List<PoiCollectionDTO> poiCollection) {
-        PoiCollectionDTO randomDto = getRandomElement(poiCollection);
-        if (randomDto == null) {
-            throw new RuntimeException("Cannot create Random from empty article list");
-        }
-        return randomDto.getPageid();
-    }*/
 
     public PoiDeliveryDTO poiToDelivery(Poi poi) {
         return new PoiDeliveryDTO(

@@ -3,6 +3,8 @@ package com.walkspring.controller;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.walkspring.dtos.poi.PoiCustomDTO;
+import com.walkspring.dtos.poi.PoiDeliveryDTO;
 import com.walkspring.repositories.PoiCrudRepository;
 import com.walkspring.services.PoiApiService;
 import com.walkspring.services.PoiService;
@@ -66,6 +68,11 @@ public class PoiController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(errorJson);
         }
+    }
+
+    @PostMapping("/poi")
+    public ResponseEntity<PoiDeliveryDTO> createNewPoi(@RequestBody PoiCustomDTO poi) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(poiService.createNewPoi(poi));
     }
 
     @DeleteMapping("/{poiId}")
