@@ -24,6 +24,8 @@ public class Image {
 
     private String path;
 
+    private String testspalte;
+
     @CreatedDate
     @Column(updatable = false)
     private Instant createdDate;

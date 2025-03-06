@@ -11,6 +11,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -52,13 +53,14 @@ public class ImageService {
         image.setPath(filepath);
 
         User user = authenticatedUserService.getAuthenticatedUser(authentication);
+        System.out.println(user.getUsername() + " ist im Save Image.");
         Poi poi = poiCrudRepository.findById(poiId).orElseThrow(() -> new RuntimeException("Poi with id " + poiId + " not found"));
-
+        System.out.println(poi.getTitle() + " wird ausgehoben.");
         Checkin checkin = checkinCrudRepository.findById(new Checkin_PK(poi, user)).orElseThrow(() -> new RuntimeException("Checkin with id " + poiId + " not found"));
-
-        image.setCheckin(checkin);
-
+        System.out.println(checkin.toString() + " " + checkin.getPoi().getTitle() + " " + checkin.getUser().getUsername());
         imageCrudRepository.save(image);
+        checkin.setCheckinImage(image);
+        checkinCrudRepository.save(checkin);
     }
 
     // IMAGE FÜR POI SPEICHERN
@@ -80,6 +82,14 @@ public class ImageService {
         Image image = new Image();
         image.setPath(filepath);
         image.setUser(user);
+    }
+
+    public byte[] getImage(int imageId) throws IOException {
+        Image image = imageCrudRepository.findById(imageId).orElseThrow(() -> new RuntimeException("Image with id " + imageId + " not found"));
+
+        File file = new File(image.getPath());
+
+        return Files.readAllBytes(file.toPath());
     }
 
 }

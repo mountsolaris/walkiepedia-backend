@@ -51,6 +51,9 @@ public class ImageController {
     public ResponseEntity<String> uploadImage(@RequestParam("file") MultipartFile file, @PathVariable int poiId, Authentication authentication) {
         String contentType = file.getContentType();
         System.out.println("contentType: " + contentType);
+        System.out.println(authentication.getName());
+        System.out.println(authentication.getAuthorities());
+        System.out.println(authentication);
         if (!contentType.equals("image/jpeg") && !contentType.equals("image/png")) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Only JPEG or PNG images are allowed");
         }
@@ -62,28 +65,13 @@ public class ImageController {
         } catch (IOException e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error uploading image");
         }
-
-
-
-
     }
 
 
-    @GetMapping("/images/{filename}")
-    public ResponseEntity<Resource> getImage(@PathVariable String filename) {
-        try {
-            Path filePath = Paths.get(uploadDir).resolve(filename);
-            Resource resource = new UrlResource(filePath.toUri());
 
-            if (resource.exists()) {
-                return ResponseEntity.ok()
-                        .contentType(MediaType.IMAGE_JPEG)
-                        .body(resource);
-            } else {
-                return ResponseEntity.notFound().build();
-            }
-        } catch (MalformedURLException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+
+    @GetMapping("/images/{imageId}")
+    public byte[] getImage(@PathVariable int imageId) throws IOException {
+       return imageService.getImage(imageId);
     }
 }

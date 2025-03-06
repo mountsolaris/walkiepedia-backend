@@ -34,7 +34,7 @@ public class Checkin {
     private String checkinNote;
 
     @OneToOne(cascade = CascadeType.REMOVE)
-    @JoinColumn(name = "image_id")
+    @JoinColumn(name = "imageId")
     private Image checkinImage;
 
     @Column(updatable = false)
