@@ -104,6 +104,7 @@ public class CheckinService {
         return jacksonObjectMapper.valueToTree(response);
     }
 
+    @Transactional
     public List<CheckinResponseDTO> findCheckinsOfUser(Authentication authentication) {
         User user = authenticatedUserService.getAuthenticatedUser(authentication);
         if (user == null) {
@@ -117,12 +118,18 @@ public class CheckinService {
         return userCheckins;
     }
 
+    @Transactional
     public void deleteCheckinByPoiIdAndUser(String poiId, Authentication authentication) {
         User user = authenticatedUserService.getAuthenticatedUser(authentication);
         Poi poi = poiCrudRepository.findById(Integer.valueOf(poiId))
                 .orElseThrow(() -> new RuntimeException("Poi not found"));
-        checkinCrudRepository.deleteByPoiAndUser(poi, user);
+
+        Checkin checkin = checkinCrudRepository.findByPoiAndUser(poi, user)
+                .orElseThrow(() -> new RuntimeException("Checkin not found"));
+
+        checkinCrudRepository.delete(checkin);
     }
+
 
 
     public void deleteCheckinsOfActiveUser(Authentication authentication) {
@@ -134,6 +141,7 @@ public class CheckinService {
         checkinCrudRepository.deleteAll(foundCheckins);
     }
 
+    @Transactional
     public CheckinResponseDTO updateCheckin(
             String poiId,
             CheckinUpdateDTO checkinUpdate,
@@ -178,6 +186,7 @@ public class CheckinService {
 //        }
 //    }
 
+    @Transactional
     public List<CheckinResponseDTO> findCheckinsOfPoi(int poiId) {
         Poi poi = poiCrudRepository.findById(poiId)
                 .orElseThrow(() -> new RuntimeException("Poi with ID " + poiId + " not found"));
