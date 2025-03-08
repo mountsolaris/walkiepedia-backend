@@ -117,6 +117,9 @@ public class CheckinService {
         return userCheckins;
     }
 
+    //https://stackoverflow.com/questions/32269192/spring-no-entitymanager-with-actual-transaction-available-for-current-thread
+    // Using @Transactional annotation to fix the error
+    @Transactional
     public void deleteCheckinByPoiIdAndUser(String poiId, Authentication authentication) {
         User user = authenticatedUserService.getAuthenticatedUser(authentication);
         Poi poi = poiCrudRepository.findById(Integer.valueOf(poiId))
