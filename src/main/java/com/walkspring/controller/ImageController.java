@@ -1,12 +1,14 @@
 package com.walkspring.controller;
 
 
+import com.walkspring.dtos.images.ImageDTO;
 import com.walkspring.repositories.CheckinCrudRepository;
 import com.walkspring.repositories.ImageCrudRepository;
 import com.walkspring.repositories.PoiCrudRepository;
 import com.walkspring.services.AuthenticatedUserService;
 import com.walkspring.services.ImageService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,7 +17,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.List;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/images")
 @RequiredArgsConstructor
@@ -50,8 +54,10 @@ public class ImageController {
             imageService.saveCheckinImage(filePath, poiId, authentication);
             return ResponseEntity.ok("Image uploaded successfully: " + filePath);
         } catch (IllegalArgumentException e) {
+            log.error("Error uploading image", e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
         } catch (IOException e) {
+            log.error("Error uploading image", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error uploading image");
         }
     }
@@ -65,6 +71,7 @@ public class ImageController {
             imageService.savePoiImage(filePath, poiId);
             return ResponseEntity.ok("Image uploaded successfully: " + filePath);
         } catch (IOException e) {
+            log.error("Error uploading image", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error uploading image");
         }
     }
@@ -76,6 +83,7 @@ public class ImageController {
             imageService.saveUserImage(filePath, authentication);
             return ResponseEntity.ok("Image uploaded successfully: " + filePath);
         } catch (IOException e) {
+            log.error("Error uploading image", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error uploading image");
         }
     }
@@ -84,4 +92,11 @@ public class ImageController {
     public byte[] getImage(@PathVariable int imageId) throws IOException {
         return imageService.getImage(imageId);
     }
+
+    @GetMapping("/user")
+    public List<ImageDTO> getAllImages(Authentication authentication){
+        return imageService.getAllImages(authentication);
+    }
+
+
 }
