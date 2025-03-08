@@ -1,5 +1,6 @@
 package com.walkspring.services;
 
+import com.walkspring.dtos.images.ImageDTO;
 import com.walkspring.entities.*;
 import com.walkspring.repositories.CheckinCrudRepository;
 import com.walkspring.repositories.ImageCrudRepository;
@@ -17,6 +18,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -38,7 +42,7 @@ public class ImageService {
 
     public boolean validFileFormat(MultipartFile file) {
         String contentType = file.getContentType();
-        int maxFileSize = 2 * 1024 * 1024;
+        int maxFileSize = 50 * 1024 * 1024;
 
         if (file.isEmpty() || file.getSize() > maxFileSize) {
             return false;
@@ -133,4 +137,18 @@ public class ImageService {
         return Files.readAllBytes(file.toPath());
     }
 
+    public List<ImageDTO> getAllImages(Authentication authentication){
+        User user = authenticatedUserService.getAuthenticatedUser(authentication);
+        List<Checkin> images = checkinCrudRepository.findByUser(user);
+        ArrayList<ImageDTO> imageDTOs = new ArrayList<>();
+        for (Checkin checkin : images){
+            if (checkin.getCheckinImage() != null){
+                int image = checkin.getCheckinImage().getImageId();
+                String url = "http://localhost:8080/api/images/images/" + image;
+                ImageDTO imageDTO = new ImageDTO(url);
+                imageDTOs.add(imageDTO);
+            }
+        }
+        return imageDTOs;
+    }
 }
