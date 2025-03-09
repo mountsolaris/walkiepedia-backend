@@ -11,7 +11,6 @@ import com.walkspring.exceptions.EmptyOptionalException;
 import com.walkspring.exceptions.UserAlreadyExistsException;
 import com.walkspring.repositories.UserCrudRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.convert.ConversionService;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -58,7 +57,6 @@ public class UserService {
                 user.getEmail(),
                 user.getUserRole().getLabel(),
                 jwt);
-
     }
 
     public AuthDTO register(RegisterDTO registerDTO) throws UserAlreadyExistsException{

@@ -4,15 +4,16 @@ import com.walkspring.dtos.AuthDTO;
 import com.walkspring.dtos.LoginDTO;
 import com.walkspring.dtos.RegisterDTO;
 import com.walkspring.dtos.UserDTO;
+import com.walkspring.entities.User;
 import com.walkspring.exceptions.UserAlreadyExistsException;
+import com.walkspring.services.AuthenticatedUserService;
 import com.walkspring.services.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
 
 @RestController
 @RequestMapping("api/auth")
@@ -20,6 +21,8 @@ public class AuthController {
 
     @Autowired
     private UserService userService;
+    @Autowired
+    private AuthenticatedUserService authenticatedUserService;
 
 
     @PostMapping("/login")
@@ -72,7 +75,19 @@ public class AuthController {
 
     @PutMapping("/editUser/{userId}")
     public ResponseEntity<UserDTO> editUser(@PathVariable int userId, @RequestBody UserDTO userDTO){
-        UserDTO userDTO1 = userService.editUser(userId, userDTO);
-        return new ResponseEntity<>(userDTO1, HttpStatus.OK);
+        UserDTO updatedUser = userService.editUser(userId, userDTO);
+        return new ResponseEntity<>(updatedUser, HttpStatus.OK);
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<AuthDTO> getCurrentUser(Authentication authentication){
+        User user = authenticatedUserService.getAuthenticatedUser(authentication);
+        AuthDTO authDTO = new AuthDTO(
+                user.getUserId(),
+                user.getUsername(),
+                user.getEmail(),
+                user.getUserRole().toString()
+        );
+        return new ResponseEntity<>(authDTO, HttpStatus.OK);
     }
 }

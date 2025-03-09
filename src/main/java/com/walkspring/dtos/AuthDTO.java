@@ -5,14 +5,14 @@ import lombok.*;
 import java.util.Set;
 
 @Builder
-@NoArgsConstructor
+@RequiredArgsConstructor
 @AllArgsConstructor
 @Getter
 @Setter
 public class AuthDTO {
-    private int userId;
-    private String username;
-    private String email;
-    private String role;
+    private final int userId;
+    private final String username;
+    private final String email;
+    private final String role;
     private String jwt;
 }
