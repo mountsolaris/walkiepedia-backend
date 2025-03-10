@@ -66,6 +66,7 @@ public class CheckinController {
         try {
             return ResponseEntity.status(HttpStatus.OK).body(checkinService.findCheckinsOfPoi(poiId));
         } catch (Exception e) {
+            System.out.println(e.getMessage());
             ObjectNode errorCheckin = new ObjectMapper().createObjectNode();
             errorCheckin.put("error", "Fehler: " + e.getMessage());
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);

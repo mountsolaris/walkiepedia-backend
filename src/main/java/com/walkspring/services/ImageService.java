@@ -1,5 +1,6 @@
 package com.walkspring.services;
 
+import com.walkspring.dtos.images.ImageDTO;
 import com.walkspring.entities.*;
 import com.walkspring.repositories.CheckinCrudRepository;
 import com.walkspring.repositories.ImageCrudRepository;
@@ -17,6 +18,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -30,34 +34,69 @@ public class ImageService {
     private final CheckinCrudRepository checkinCrudRepository;
 
 
-
     @Value("${file.upload-dir}")
     private String uploadDir;
 
 
-    public String saveImage(MultipartFile file, int poiId) throws IOException {
+    // IMAGE SPEICHERN
+
+    public boolean validFileFormat(MultipartFile file) {
+        String contentType = file.getContentType();
+        int maxFileSize = 50 * 1024 * 1024;
+
+        if (file.isEmpty() || file.getSize() > maxFileSize) {
+            return false;
+        }
+
+        if (contentType == null ||
+                (!contentType.equalsIgnoreCase("image/jpeg") && !contentType.equalsIgnoreCase("image/png"))) {
+            return false;
+        }
+        return true;
+    }
+
+//  public String getFilePath(MultipartFile file, int id, Authentication authentication) {}
+//        try {
+//        String filePath = imageService.saveImage(file, poiId, authentication);
+//        imageService.saveCheckinImage(filePath,poiId, authentication);
+//        return ResponseEntity.ok("Image uploaded successfully: " + filePath);
+//    } catch (IOException e) {
+//        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error uploading image");
+//    }
+//}
+
+    public String saveImage(MultipartFile file, int id, Authentication authentication) throws IOException {
+        if (!validFileFormat(file)) {
+            throw new IllegalArgumentException("Invalid file format. Only JPEG or PNG files with less than 2MB are supported.");
+        }
+
         Path uploadPath = Paths.get(uploadDir);
         if (!Files.exists(uploadPath)) {
             Files.createDirectories(uploadPath);
         }
 
-        String fileName = file.getOriginalFilename();
-        Path filePath = uploadPath.resolve(poiId + "_" + fileName);
-        Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+        User user = authenticatedUserService.getAuthenticatedUser(authentication);
 
+        String filename = id + "_" + user.getUserId() + "_" + user.getUsername() + "_" + file.getOriginalFilename().replaceAll("[\\s/\\\\]+", "_");
+        Path filePath = uploadPath.resolve(filename);
+
+        Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
         return filePath.toString();
     }
 
-    public void saveImageEntity(String filepath,int poiId, Authentication authentication){
+    // IMAGE FÜR CHECKIN SPEICHERN
+
+    public void saveCheckinImage(String filepath, int poiId, Authentication authentication) {
         Image image = new Image();
         image.setPath(filepath);
-
         User user = authenticatedUserService.getAuthenticatedUser(authentication);
-        System.out.println(user.getUsername() + " ist im Save Image.");
-        Poi poi = poiCrudRepository.findById(poiId).orElseThrow(() -> new RuntimeException("Poi with id " + poiId + " not found"));
-        System.out.println(poi.getTitle() + " wird ausgehoben.");
-        Checkin checkin = checkinCrudRepository.findById(new Checkin_PK(poi, user)).orElseThrow(() -> new RuntimeException("Checkin with id " + poiId + " not found"));
-        System.out.println(checkin.toString() + " " + checkin.getPoi().getTitle() + " " + checkin.getUser().getUsername());
+
+        Poi poi = poiCrudRepository.findById(poiId)
+                .orElseThrow(() -> new RuntimeException("Poi with id " + poiId + " not found"));
+
+        Checkin checkin = checkinCrudRepository.findById(new Checkin_PK(poi, user))
+                .orElseThrow(() -> new RuntimeException("Checkin with id " + poiId + " not found"));
+
         imageCrudRepository.save(image);
         checkin.setCheckinImage(image);
         checkinCrudRepository.save(checkin);
@@ -66,13 +105,14 @@ public class ImageService {
     // IMAGE FÜR POI SPEICHERN
 
     public void savePoiImage(String filepath, int poiId) {
+        Image image = new Image();
+        image.setPath(filepath);
         Poi poi = poiCrudRepository.findById(poiId)
                 .orElseThrow(() -> new RuntimeException("Poi with id " + poiId + " not found"));
 
-        Image image = new Image();
-        image.setPath(filepath);
-        image.setPoi(poi);
         imageCrudRepository.save(image);
+        poi.setPoiImage(image);
+        poiCrudRepository.save(poi);
     }
 
     // IMAGE FÜR USER SPEICHERN
@@ -81,8 +121,13 @@ public class ImageService {
         User user = authenticatedUserService.getAuthenticatedUser(authentication);
         Image image = new Image();
         image.setPath(filepath);
-        image.setUser(user);
+
+        imageCrudRepository.save(image);
+        user.setUserImage(image);
+        userCrudRepository.save(user);
     }
+
+    // IMAGE AUSHEBEN
 
     public byte[] getImage(int imageId) throws IOException {
         Image image = imageCrudRepository.findById(imageId).orElseThrow(() -> new RuntimeException("Image with id " + imageId + " not found"));
@@ -92,4 +137,18 @@ public class ImageService {
         return Files.readAllBytes(file.toPath());
     }
 
+    public List<ImageDTO> getAllImages(Authentication authentication){
+        User user = authenticatedUserService.getAuthenticatedUser(authentication);
+        List<Checkin> images = checkinCrudRepository.findByUser(user);
+        ArrayList<ImageDTO> imageDTOs = new ArrayList<>();
+        for (Checkin checkin : images){
+            if (checkin.getCheckinImage() != null){
+                int image = checkin.getCheckinImage().getImageId();
+                String url = "http://localhost:8080/api/images/images/" + image;
+                ImageDTO imageDTO = new ImageDTO(url);
+                imageDTOs.add(imageDTO);
+            }
+        }
+        return imageDTOs;
+    }
 }

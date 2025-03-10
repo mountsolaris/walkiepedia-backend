@@ -71,12 +71,15 @@ public class Poi {
     @Enumerated(EnumType.STRING)
     private ActivityStatus status;
 
+    private boolean userGenerated;
+
     // Constructor für Datenbankspeicherung mit den "nötigsten" Spalten
     public Poi(String pageid, String title, double latitude, double longitude) {
         this.pageid = pageid;
         this.title = title;
         this.latitude = latitude;
         this.longitude = longitude;
+        this.userGenerated = false;
     }
 
 //    Constructor für usergenerierte POIs
@@ -88,5 +91,6 @@ public class Poi {
         this.latitude = latitude;
         this.longitude = longitude;
         this.url = url;
+        this.userGenerated = true;
     }
 }
