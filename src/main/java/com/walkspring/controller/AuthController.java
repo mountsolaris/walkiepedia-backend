@@ -26,15 +26,15 @@ public class AuthController {
 
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginDTO loginDTO){
+    public ResponseEntity<?> login(@RequestBody LoginDTO loginDTO) {
 
         AuthDTO authDTO;
 
         try {
             authDTO = userService.login(loginDTO);
-        }catch (UsernameNotFoundException e){
-            return  new ResponseEntity<>(e.getMessage(), HttpStatus.UNAUTHORIZED);
-        }  catch (Exception e){
+        } catch (UsernameNotFoundException e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.UNAUTHORIZED);
+        } catch (Exception e) {
             return new ResponseEntity<>(e.getMessage(), HttpStatus.OK);
 //            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
 
@@ -43,23 +43,17 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody RegisterDTO registerDTO){
+    public ResponseEntity<?> register(@RequestBody RegisterDTO registerDTO) {
+        return handleUserRegistration(registerDTO);
+    }
 
-        AuthDTO authDTO;
-
-        try {
-            authDTO = userService.register(registerDTO);
-        }catch (UserAlreadyExistsException e){
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.CONFLICT);
-        } catch (Exception e){
-            System.out.println(e);
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
-        }
-        return new ResponseEntity<>(authDTO, HttpStatus.CREATED);
+    @PostMapping("/create")
+    public ResponseEntity<?> createNewUser(@RequestBody RegisterDTO registerDTO) {
+        return handleUserRegistration(registerDTO);
     }
 
     @GetMapping("/allUsers")
-    public ResponseEntity<?> getAllUsers(){
+    public ResponseEntity<?> getAllUsers() {
         return new ResponseEntity<>(userService.getAllUsers(), HttpStatus.OK);
     }
 
@@ -74,13 +68,13 @@ public class AuthController {
     }
 
     @PutMapping("/editUser/{userId}")
-    public ResponseEntity<UserDTO> editUser(@PathVariable int userId, @RequestBody UserDTO userDTO){
+    public ResponseEntity<UserDTO> editUser(@PathVariable int userId, @RequestBody UserDTO userDTO) {
         UserDTO updatedUser = userService.editUser(userId, userDTO);
         return new ResponseEntity<>(updatedUser, HttpStatus.OK);
     }
 
     @GetMapping("/me")
-    public ResponseEntity<AuthDTO> getCurrentUser(Authentication authentication){
+    public ResponseEntity<AuthDTO> getCurrentUser(Authentication authentication) {
         User user = authenticatedUserService.getAuthenticatedUser(authentication);
         AuthDTO authDTO = new AuthDTO(
                 user.getUserId(),
@@ -89,5 +83,18 @@ public class AuthController {
                 user.getUserRole().toString()
         );
         return new ResponseEntity<>(authDTO, HttpStatus.OK);
+    }
+
+
+    private ResponseEntity<?> handleUserRegistration(RegisterDTO registerDTO) {
+        try {
+            AuthDTO authDTO = userService.register(registerDTO);
+            return new ResponseEntity<>(authDTO, HttpStatus.CREATED);
+        } catch (UserAlreadyExistsException e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.CONFLICT);
+        } catch (Exception e) {
+            System.out.println(e);
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+        }
     }
 }

@@ -137,6 +137,14 @@ public class CheckinService {
         checkinCrudRepository.deleteByPoiAndUser(poi, user);
     }
 
+    public Checkin findCheckinByPoiIdAndUser(int poiId, User user) {
+        Poi poi = poiCrudRepository.findById(poiId)
+                .orElseThrow(() -> new RuntimeException("Poi not found."));
+        Checkin checkin = checkinCrudRepository.findByPoiAndUser(poi, user)
+                .orElseThrow(() -> new RuntimeException("Checkin not found."));
+
+        return checkin;
+    }
 
     public void deleteCheckinsOfActiveUser(Authentication authentication) {
         User user = authenticatedUserService.getAuthenticatedUser(authentication);

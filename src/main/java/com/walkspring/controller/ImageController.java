@@ -88,6 +88,11 @@ public class ImageController {
         }
     }
 
+    @GetMapping("checkin/{poiId}")
+    public byte[] getCheckinImage(@PathVariable int poiId, Authentication authentication) throws IOException {
+       return imageService.getCheckinImageByPoiAndUser(poiId, authentication);
+    }
+
     @GetMapping("/{imageId}")
     public byte[] getImage(@PathVariable int imageId) throws IOException {
         return imageService.getImage(imageId);
@@ -99,8 +104,9 @@ public class ImageController {
     }
 
     @GetMapping("/user")
-    public List<ImageDTO> getAllImages(Authentication authentication){
-        return imageService.getAllImages(authentication);
+    public List<String> getAllImages(Authentication authentication){
+        List<String> images = imageService.getAllImages(authentication);
+        return images;
     }
 
 

@@ -22,6 +22,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Collection;
 import java.util.List;
 
@@ -35,6 +36,7 @@ public class ImageService {
     private final PoiCrudRepository poiCrudRepository;
     private final UserCrudRepository userCrudRepository;
     private final CheckinCrudRepository checkinCrudRepository;
+    private final CheckinService checkinService;
 
 
     @Value("${file.upload-dir}")
@@ -169,18 +171,30 @@ public class ImageService {
         return Files.readAllBytes(file.toPath());
     }
 
-    public List<ImageDTO> getAllImages(Authentication authentication) {
+    public byte[] getCheckinImageByPoiAndUser(int poiId, Authentication authentication) throws IOException {
         User user = authenticatedUserService.getAuthenticatedUser(authentication);
-        List<Checkin> images = checkinCrudRepository.findByUser(user);
-        ArrayList<ImageDTO> imageDTOs = new ArrayList<>();
-        for (Checkin checkin : images) {
+        Checkin checkin = checkinService.findCheckinByPoiIdAndUser(poiId, user);
+        return getImage(checkin.getCheckinImage().getImageId());
+    }
+
+    public List<String> getAllImages(Authentication authentication) {
+        User user = authenticatedUserService.getAuthenticatedUser(authentication);
+        List<Checkin> checkins = checkinCrudRepository.findByUser(user);
+        List<String> images = new ArrayList<>();
+
+        for (Checkin checkin : checkins) {
             if (checkin.getCheckinImage() != null) {
-                int image = checkin.getCheckinImage().getImageId();
-                String url = "http://localhost:8080/api/images/images/" + image;
-                ImageDTO imageDTO = new ImageDTO(url);
-                imageDTOs.add(imageDTO);
+                try {
+                    File file = new File(checkin.getCheckinImage().getPath());
+                    byte[] fileContent = Files.readAllBytes(file.toPath());
+                    String base64 = Base64.getEncoder().encodeToString(fileContent);
+                    images.add("data:image/jpeg;base64," + base64); // Direkt im <img> nutzbar
+                } catch (IOException e) {
+                    e.printStackTrace(); // Besser Logging verwenden
+                }
             }
         }
-        return imageDTOs;
+        return images;
     }
+
 }

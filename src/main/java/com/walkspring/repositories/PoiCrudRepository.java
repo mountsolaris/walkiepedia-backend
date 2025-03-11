@@ -14,6 +14,8 @@ public interface PoiCrudRepository extends CrudRepository<Poi, Integer> {
 
     boolean existsByPageid(String pageid);
 
+    Optional<Poi> findById(int poiId);
+
     Optional<Poi> findByLatitudeAndLongitude(double latitude, double longitude);
 
     public void deletePoiByLatitudeAndLongitude(double latitude, double longitude);

@@ -83,14 +83,4 @@ public class CheckinController {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
- /* Das JSON für die Codersbay (zuerst mit /codersbay aktivieren) sieht so aus:
- {
- "latitude": 48.18487979280497,
- "longitude": 16.421012727226096,
- "note": "Hier ist es schön!"
- "visible": true
- }
- */
-
-
 }
