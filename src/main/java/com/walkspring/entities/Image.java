@@ -24,11 +24,13 @@ public class Image {
 
     private String path;
 
-    private String testspalte;
-
     @CreatedDate
     @Column(updatable = false)
     private Instant createdDate;
+
+    @OneToOne(cascade = CascadeType.REMOVE)
+    @JoinColumn(name = "thumbnail_id")
+    private Image thumbnail;
 
     @OneToOne(mappedBy = "userImage")
     private User user;

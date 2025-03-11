@@ -7,11 +7,14 @@ import com.walkspring.repositories.ImageCrudRepository;
 import com.walkspring.repositories.PoiCrudRepository;
 import com.walkspring.repositories.UserCrudRepository;
 import lombok.RequiredArgsConstructor;
+import net.coobird.thumbnailator.Thumbnails;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -55,15 +58,6 @@ public class ImageService {
         return true;
     }
 
-//  public String getFilePath(MultipartFile file, int id, Authentication authentication) {}
-//        try {
-//        String filePath = imageService.saveImage(file, poiId, authentication);
-//        imageService.saveCheckinImage(filePath,poiId, authentication);
-//        return ResponseEntity.ok("Image uploaded successfully: " + filePath);
-//    } catch (IOException e) {
-//        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error uploading image");
-//    }
-//}
 
     public String saveImage(MultipartFile file, int id, Authentication authentication) throws IOException {
         if (!validFileFormat(file)) {
@@ -82,6 +76,22 @@ public class ImageService {
 
         Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
         return filePath.toString();
+    }
+
+    // THUMBNAIL SPEICHERN
+
+    private String generateThumbnail(String originalImagePath) throws IOException {
+        BufferedImage originalImage = ImageIO.read(new File(originalImagePath));
+
+        BufferedImage thumbnail = Thumbnails.of(originalImage)
+                .size(150, 150)
+                .asBufferedImage();
+
+        String thumbnailPath = originalImagePath.replace(".jpg", "_thumb.jpg").replace(".png", "_thumb.png");
+
+        ImageIO.write(thumbnail, "jpg", new File(thumbnailPath));
+
+        return thumbnailPath;
     }
 
     // IMAGE FÜR CHECKIN SPEICHERN
@@ -117,11 +127,17 @@ public class ImageService {
 
     // IMAGE FÜR USER SPEICHERN
 
-    public void saveUserImage(String filepath, Authentication authentication) {
+    public void saveUserImage(String filepath, Authentication authentication) throws IOException {
         User user = authenticatedUserService.getAuthenticatedUser(authentication);
         Image image = new Image();
         image.setPath(filepath);
+        String thumbnailPath = generateThumbnail(filepath);
 
+        Image thumbnail = new Image();
+        thumbnail.setPath(thumbnailPath);
+        image.setThumbnail(thumbnail);
+
+        imageCrudRepository.save(thumbnail);
         imageCrudRepository.save(image);
         user.setUserImage(image);
         userCrudRepository.save(user);
@@ -130,19 +146,35 @@ public class ImageService {
     // IMAGE AUSHEBEN
 
     public byte[] getImage(int imageId) throws IOException {
-        Image image = imageCrudRepository.findById(imageId).orElseThrow(() -> new RuntimeException("Image with id " + imageId + " not found"));
+        Image image = imageCrudRepository.findById(imageId)
+                .orElseThrow(() -> new RuntimeException("Image with id " + imageId + " not found"));
 
         File file = new File(image.getPath());
 
         return Files.readAllBytes(file.toPath());
     }
 
-    public List<ImageDTO> getAllImages(Authentication authentication){
+    // THUMBNAIL AUSGEBEN
+
+    public byte[] getThumbnail(int imageId) throws IOException {
+        Image image = imageCrudRepository.findById(imageId)
+                .orElseThrow(() -> new RuntimeException("Image with id " + imageId + " not found"));
+
+        if (image.getThumbnail() == null) {
+            return null;
+        }
+
+        Image thumbnail = image.getThumbnail();
+        File file = new File(thumbnail.getPath());
+        return Files.readAllBytes(file.toPath());
+    }
+
+    public List<ImageDTO> getAllImages(Authentication authentication) {
         User user = authenticatedUserService.getAuthenticatedUser(authentication);
         List<Checkin> images = checkinCrudRepository.findByUser(user);
         ArrayList<ImageDTO> imageDTOs = new ArrayList<>();
-        for (Checkin checkin : images){
-            if (checkin.getCheckinImage() != null){
+        for (Checkin checkin : images) {
+            if (checkin.getCheckinImage() != null) {
                 int image = checkin.getCheckinImage().getImageId();
                 String url = "http://localhost:8080/api/images/images/" + image;
                 ImageDTO imageDTO = new ImageDTO(url);

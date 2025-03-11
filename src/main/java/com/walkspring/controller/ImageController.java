@@ -88,9 +88,14 @@ public class ImageController {
         }
     }
 
-    @GetMapping("/images/{imageId}")
+    @GetMapping("/{imageId}")
     public byte[] getImage(@PathVariable int imageId) throws IOException {
         return imageService.getImage(imageId);
+    }
+
+    @GetMapping("/thumbnail/{imageId}")
+    public byte[] getThumbnail(@PathVariable int imageId) throws IOException {
+        return imageService.getThumbnail(imageId);
     }
 
     @GetMapping("/user")
