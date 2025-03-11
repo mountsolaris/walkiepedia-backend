@@ -1,4 +1,4 @@
-package com.walkspring.dtos;
+package com.walkspring.dtos.auth;
 
 import lombok.*;
 

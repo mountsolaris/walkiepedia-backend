@@ -1,9 +1,9 @@
 package com.walkspring.controller;
 
-import com.walkspring.dtos.AuthDTO;
-import com.walkspring.dtos.LoginDTO;
-import com.walkspring.dtos.RegisterDTO;
-import com.walkspring.dtos.UserDTO;
+import com.walkspring.dtos.auth.AuthDTO;
+import com.walkspring.dtos.auth.LoginDTO;
+import com.walkspring.dtos.user.UserRegisterDTO;
+import com.walkspring.dtos.user.UserEditDTO;
 import com.walkspring.entities.User;
 import com.walkspring.exceptions.UserAlreadyExistsException;
 import com.walkspring.services.AuthenticatedUserService;
@@ -36,20 +36,18 @@ public class AuthController {
             return new ResponseEntity<>(e.getMessage(), HttpStatus.UNAUTHORIZED);
         } catch (Exception e) {
             return new ResponseEntity<>(e.getMessage(), HttpStatus.OK);
-//            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-
         }
         return new ResponseEntity<>(authDTO, HttpStatus.OK);
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody RegisterDTO registerDTO) {
-        return handleUserRegistration(registerDTO);
+    public ResponseEntity<?> register(@RequestBody UserRegisterDTO userRegisterDTO) {
+        return handleUserRegistration(userRegisterDTO);
     }
 
     @PostMapping("/create")
-    public ResponseEntity<?> createNewUser(@RequestBody RegisterDTO registerDTO) {
-        return handleUserRegistration(registerDTO);
+    public ResponseEntity<?> createNewUser(@RequestBody UserRegisterDTO userRegisterDTO) {
+        return handleUserRegistration(userRegisterDTO);
     }
 
     @GetMapping("/allUsers")
@@ -60,16 +58,16 @@ public class AuthController {
     @DeleteMapping("/deleteUser/{userId}")
     public ResponseEntity<?> deleteUser(@PathVariable int userId) {
         try {
-            UserDTO userDTO = userService.deleteUser(userId);
-            return ResponseEntity.ok(userDTO);
+            UserEditDTO userEditDTO = userService.deleteUser(userId);
+            return ResponseEntity.ok(userEditDTO);
         } catch (Exception e) {
             return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         }
     }
 
     @PutMapping("/editUser/{userId}")
-    public ResponseEntity<UserDTO> editUser(@PathVariable int userId, @RequestBody UserDTO userDTO) {
-        UserDTO updatedUser = userService.editUser(userId, userDTO);
+    public ResponseEntity<UserEditDTO> editUser(@PathVariable int userId, @RequestBody UserEditDTO userEditDTO) {
+        UserEditDTO updatedUser = userService.editUser(userId, userEditDTO);
         return new ResponseEntity<>(updatedUser, HttpStatus.OK);
     }
 
@@ -86,9 +84,9 @@ public class AuthController {
     }
 
 
-    private ResponseEntity<?> handleUserRegistration(RegisterDTO registerDTO) {
+    private ResponseEntity<?> handleUserRegistration(UserRegisterDTO userRegisterDTO) {
         try {
-            AuthDTO authDTO = userService.register(registerDTO);
+            AuthDTO authDTO = userService.register(userRegisterDTO);
             return new ResponseEntity<>(authDTO, HttpStatus.CREATED);
         } catch (UserAlreadyExistsException e) {
             return new ResponseEntity<>(e.getMessage(), HttpStatus.CONFLICT);

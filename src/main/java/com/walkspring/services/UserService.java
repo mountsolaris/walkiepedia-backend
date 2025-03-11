@@ -1,10 +1,10 @@
 package com.walkspring.services;
 
-import com.walkspring.dtos.AuthDTO;
-import com.walkspring.dtos.LoginDTO;
-import com.walkspring.dtos.RegisterDTO;
+import com.walkspring.dtos.auth.AuthDTO;
+import com.walkspring.dtos.auth.LoginDTO;
+import com.walkspring.dtos.user.UserRegisterDTO;
 import com.walkspring.dtos.user.UserResponseDTO;
-import com.walkspring.dtos.UserDTO;
+import com.walkspring.dtos.user.UserEditDTO;
 import com.walkspring.entities.User;
 import com.walkspring.enums.UserRole;
 import com.walkspring.exceptions.EmptyOptionalException;
@@ -20,7 +20,6 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 @Service
 public class UserService {
@@ -59,7 +58,7 @@ public class UserService {
                 jwt);
     }
 
-    public AuthDTO register(RegisterDTO registerDTO) throws UserAlreadyExistsException{
+    public AuthDTO register(UserRegisterDTO registerDTO) throws UserAlreadyExistsException{
 
         UserRole userRole = (registerDTO.getRole() != null) ? registerDTO.getRole() : UserRole.USER;
 
@@ -101,30 +100,35 @@ public class UserService {
         return user;
     }
 
-    public List<UserDTO> getAllUsers(){
+    public List<UserEditDTO> getAllUsers(){
         List <User> userList = userCrudRepository.findAll();
-        List<UserDTO> userDTOList = new ArrayList<>();
+        List<UserEditDTO> dtoList = new ArrayList<>();
         for (User user : userList) {
-            userDTOList.add(new UserDTO(user.getUserId(),user.getUsername(), user.getEmail()));
+            dtoList.add(new UserEditDTO(user.getUserId(),user.getUsername(), user.getEmail()));
         }
-        return userDTOList;
+        return dtoList;
     }
 
-    public UserDTO deleteUser(int userId){
+    public UserEditDTO deleteUser(int userId){
         Optional<User> userOptional = userCrudRepository.findById(userId);
         User user = getUserFromOptional(userOptional);
-        UserDTO userDTO = new UserDTO(user.getUserId(), user.getUsername(), user.getEmail());
+        UserEditDTO userEditDTO = new UserEditDTO(user.getUserId(), user.getUsername(), user.getEmail());
         userCrudRepository.delete(user);
-        return userDTO;
+        return userEditDTO;
     }
 
-    public UserDTO editUser(int userId, UserDTO userDTO){
+    public UserEditDTO editUser(int userId, UserEditDTO dto){
+        UserRole userRole = (dto.getRole() != null) ? dto.getRole() : UserRole.USER;
+
         Optional<User> userOptional = userCrudRepository.findById(userId);
         User user = getUserFromOptional(userOptional);
-        user.setUsername(userDTO.getUsername());
-        user.setEmail(userDTO.getEmail());
+        user.setUsername(dto.getUsername());
+        user.setEmail(dto.getEmail());
+        user.setPassword(passwordEncoder.encode(dto.getPassword()));
+        user.setUserRole(userRole);
+
         userCrudRepository.save(user);
-        return new UserDTO(user.getUserId(), user.getUsername(), user.getEmail());
+        return new UserEditDTO(user.getUserId(), user.getUsername(), user.getEmail(), null, user.getUserRole());
     }
 
     public UserResponseDTO userToDTO(User user) {

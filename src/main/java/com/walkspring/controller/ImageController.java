@@ -1,7 +1,5 @@
 package com.walkspring.controller;
 
-
-import com.walkspring.dtos.images.ImageDTO;
 import com.walkspring.repositories.CheckinCrudRepository;
 import com.walkspring.repositories.ImageCrudRepository;
 import com.walkspring.repositories.PoiCrudRepository;
@@ -88,6 +86,18 @@ public class ImageController {
         }
     }
 
+    @PutMapping("/user")
+    public ResponseEntity<String> updateUserImage(@RequestParam("file") MultipartFile file, Authentication authentication) {
+        try {
+            String filePath = imageService.saveImage(file, 0, authentication);
+            imageService.updateUserImage(filePath, authentication);
+            return ResponseEntity.ok("Image updated successfully: " + filePath);
+        } catch (IOException e) {
+            log.error("Error updating image", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error updating image");
+        }
+    }
+
     @GetMapping("checkin/{poiId}")
     public byte[] getCheckinImage(@PathVariable int poiId, Authentication authentication) throws IOException {
        return imageService.getCheckinImageByPoiAndUser(poiId, authentication);
@@ -97,11 +107,6 @@ public class ImageController {
     public byte[] getImage(@PathVariable int imageId) throws IOException {
         return imageService.getImage(imageId);
     }
-
-    /*@GetMapping("/thumbnail/{imageId}")
-    public byte[] getThumbnail(@PathVariable int imageId) throws IOException {
-        return imageService.getThumbnail(imageId);
-    }*/
 
     @GetMapping("/user")
     public List<String> getAllImages(Authentication authentication){

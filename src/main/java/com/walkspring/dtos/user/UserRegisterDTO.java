@@ -1,4 +1,4 @@
-package com.walkspring.dtos;
+package com.walkspring.dtos.user;
 
 import com.walkspring.enums.UserRole;
 import lombok.*;
@@ -7,9 +7,11 @@ import lombok.*;
 @NoArgsConstructor
 @Getter
 @Setter
-public class RegisterDTO {
+public class UserRegisterDTO {
+
     private String username;
     private String email;
     private String password;
     private UserRole role;
+
 }

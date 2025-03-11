@@ -82,9 +82,8 @@ public class CheckinService {
     }
 
     public CheckinDeliveryDTO checkinToDelivery(Checkin checkin) {
-        int defaultImageId = -1;
 
-        int userImageId = defaultImageId;
+        int userImageId = -1;
 
         if (checkin.getUser().getUserImage() != null) {
             if (checkin.getUser().getUserImage().getThumbnail() != null) {

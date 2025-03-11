@@ -145,6 +145,18 @@ public class ImageService {
         userCrudRepository.save(user);
     }
 
+    // IMAGE FÜR USER UPDATEN/NEU SPEICHERN
+
+    public void updateUserImage(String filepath, Authentication authentication) throws IOException {
+        User user = authenticatedUserService.getAuthenticatedUser(authentication);
+
+        if (user.getUserImage() != null) {
+            imageCrudRepository.deleteById(user.getUserImage().getImageId());
+        }
+
+        saveUserImage(filepath, authentication);
+    }
+
     // IMAGE AUSHEBEN
 
     public byte[] getImage(int imageId) throws IOException {
@@ -174,7 +186,7 @@ public class ImageService {
     public byte[] getCheckinImageByPoiAndUser(int poiId, Authentication authentication) throws IOException {
         User user = authenticatedUserService.getAuthenticatedUser(authentication);
         Checkin checkin = checkinService.findCheckinByPoiIdAndUser(poiId, user);
-        if(checkin == null || checkin.getCheckinImage() == null) {
+        if (checkin == null || checkin.getCheckinImage() == null) {
             throw new IllegalStateException("Kein Bild für diesen Check-in gefunden.");
         }
         return getImage(checkin.getCheckinImage().getImageId());
