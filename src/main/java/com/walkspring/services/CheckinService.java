@@ -2,10 +2,7 @@ package com.walkspring.services;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.walkspring.dtos.checkin.CheckinPoiDTO;
-import com.walkspring.dtos.checkin.CheckinRequestDTO;
-import com.walkspring.dtos.checkin.CheckinResponseDTO;
-import com.walkspring.dtos.checkin.CheckinUpdateDTO;
+import com.walkspring.dtos.checkin.*;
 import com.walkspring.entities.Poi;
 import com.walkspring.entities.Checkin;
 import com.walkspring.entities.User;
@@ -81,6 +78,19 @@ public class CheckinService {
                 checkin.isVisible()
         );
 
+        return dto;
+    }
+
+    public CheckinDeliveryDTO checkinToDelivery(Checkin checkin) {
+        CheckinDeliveryDTO dto = new CheckinDeliveryDTO(
+                checkin.getPoi().getPoiId(),
+                checkin.getUser().getUserId(),
+                checkin.getUser().getUsername(),
+                checkin.getUser().getUserImage().getThumbnail() != null
+                        ? checkin.getUser().getUserImage().getThumbnail().getImageId()
+                        : checkin.getUser().getUserImage().getImageId(),
+                checkin.getCheckinNote()
+        );
         return dto;
     }
 
@@ -181,18 +191,19 @@ public class CheckinService {
 //        }
 //    }
 
-    public List<CheckinResponseDTO> findCheckinsOfPoi(int poiId) {
+    public List<CheckinDeliveryDTO> findCheckinsOfPoi(int poiId) {
         Poi poi = poiCrudRepository.findById(poiId)
                 .orElseThrow(() -> new RuntimeException("Poi with ID " + poiId + " not found"));
 
         List<Checkin> foundCheckins = checkinCrudRepository.findByPoi(poi);
-        List<CheckinResponseDTO> poiCheckins = new ArrayList<>();
+        List<CheckinDeliveryDTO> poiCheckins = new ArrayList<>();
 
         for (Checkin checkin : foundCheckins) {
             if (checkin.isVisible()) {
-                poiCheckins.add(checkinToDTO(checkin));
+                poiCheckins.add(checkinToDelivery(checkin));
             }
         }
+        System.out.println(poiCheckins);
 
         return poiCheckins;
     }

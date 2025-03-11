@@ -3,6 +3,7 @@ package com.walkspring.controller;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.walkspring.dtos.checkin.CheckinDeliveryDTO;
 import com.walkspring.dtos.checkin.CheckinRequestDTO;
 import com.walkspring.dtos.checkin.CheckinResponseDTO;
 import com.walkspring.dtos.checkin.CheckinUpdateDTO;
@@ -62,7 +63,7 @@ public class CheckinController {
     }
 
     @GetMapping("/poi/{poiId}")
-    public ResponseEntity<List<CheckinResponseDTO>> checkinsOfPoi(@PathVariable int poiId) {
+    public ResponseEntity<List<CheckinDeliveryDTO>> checkinsOfPoi(@PathVariable int poiId) {
         try {
             return ResponseEntity.status(HttpStatus.OK).body(checkinService.findCheckinsOfPoi(poiId));
         } catch (Exception e) {
