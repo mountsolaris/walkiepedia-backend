@@ -82,17 +82,29 @@ public class CheckinService {
     }
 
     public CheckinDeliveryDTO checkinToDelivery(Checkin checkin) {
+        int defaultImageId = -1;
+
+        int userImageId = defaultImageId;
+
+        if (checkin.getUser().getUserImage() != null) {
+            if (checkin.getUser().getUserImage().getThumbnail() != null) {
+                userImageId = checkin.getUser().getUserImage().getThumbnail().getImageId();
+            } else {
+                userImageId = checkin.getUser().getUserImage().getImageId();
+            }
+        }
+
         CheckinDeliveryDTO dto = new CheckinDeliveryDTO(
                 checkin.getPoi().getPoiId(),
                 checkin.getUser().getUserId(),
                 checkin.getUser().getUsername(),
-                checkin.getUser().getUserImage().getThumbnail() != null
-                        ? checkin.getUser().getUserImage().getThumbnail().getImageId()
-                        : checkin.getUser().getUserImage().getImageId(),
+                userImageId,
                 checkin.getCheckinNote()
         );
+
         return dto;
     }
+
 
     public CheckinPoiDTO checkinPoiToPoiDTO(Poi poi) {
         return new CheckinPoiDTO(poi.getPoiId(), poi.getTitle(), poi.getBody(), poi.getPoiImageUrl(), poi.getLatitude(), poi.getLongitude());

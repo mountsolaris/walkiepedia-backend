@@ -98,10 +98,10 @@ public class ImageController {
         return imageService.getImage(imageId);
     }
 
-    @GetMapping("/thumbnail/{imageId}")
+    /*@GetMapping("/thumbnail/{imageId}")
     public byte[] getThumbnail(@PathVariable int imageId) throws IOException {
         return imageService.getThumbnail(imageId);
-    }
+    }*/
 
     @GetMapping("/user")
     public List<String> getAllImages(Authentication authentication){
@@ -109,5 +109,9 @@ public class ImageController {
         return images;
     }
 
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<String> handleImageNotFoundException(IllegalStateException ex) {
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.NOT_FOUND);
+    }
 
 }

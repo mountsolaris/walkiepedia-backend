@@ -158,7 +158,7 @@ public class ImageService {
 
     // THUMBNAIL AUSGEBEN
 
-    public byte[] getThumbnail(int imageId) throws IOException {
+    /*public byte[] getThumbnail(int imageId) throws IOException {
         Image image = imageCrudRepository.findById(imageId)
                 .orElseThrow(() -> new RuntimeException("Image with id " + imageId + " not found"));
 
@@ -169,11 +169,14 @@ public class ImageService {
         Image thumbnail = image.getThumbnail();
         File file = new File(thumbnail.getPath());
         return Files.readAllBytes(file.toPath());
-    }
+    }*/
 
     public byte[] getCheckinImageByPoiAndUser(int poiId, Authentication authentication) throws IOException {
         User user = authenticatedUserService.getAuthenticatedUser(authentication);
         Checkin checkin = checkinService.findCheckinByPoiIdAndUser(poiId, user);
+        if(checkin == null || checkin.getCheckinImage() == null) {
+            throw new IllegalStateException("Kein Bild für diesen Check-in gefunden.");
+        }
         return getImage(checkin.getCheckinImage().getImageId());
     }
 
