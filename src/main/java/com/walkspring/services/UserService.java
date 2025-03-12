@@ -118,13 +118,16 @@ public class UserService {
     }
 
     public UserEditDTO editUser(int userId, UserEditDTO dto){
+        User user = userCrudRepository.findById(userId)
+                .orElseThrow(() -> new EmptyOptionalException("Kein entsprechender User"));
         UserRole userRole = (dto.getRole() != null) ? dto.getRole() : UserRole.USER;
+        String password = (dto.getPassword() != null)
+                ? passwordEncoder.encode(dto.getPassword())
+                : user.getPassword();
 
-        Optional<User> userOptional = userCrudRepository.findById(userId);
-        User user = getUserFromOptional(userOptional);
         user.setUsername(dto.getUsername());
         user.setEmail(dto.getEmail());
-        user.setPassword(passwordEncoder.encode(dto.getPassword()));
+        user.setPassword(password);
         user.setUserRole(userRole);
 
         userCrudRepository.save(user);
