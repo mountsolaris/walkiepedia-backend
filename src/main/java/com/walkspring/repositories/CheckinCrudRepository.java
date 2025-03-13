@@ -19,9 +19,5 @@ public interface CheckinCrudRepository extends JpaRepository<Checkin, Checkin_PK
 
     List<Checkin> findByPoi(Poi poi);
 
-    void deleteAllByUser(User user);
-
-    void deleteAllByPoi(Poi poi);
-
     void deleteByPoiAndUser(Poi poi, User user);
 }

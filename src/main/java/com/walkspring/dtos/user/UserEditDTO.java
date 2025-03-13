@@ -20,4 +20,11 @@ public class UserEditDTO {
         this.email = email;
     }
 
+    public UserEditDTO(int userId, String username, String email, UserRole role) {
+        this.userId = userId;
+        this.username = username;
+        this.email = email;
+        this.role = role;
+    }
+
 }

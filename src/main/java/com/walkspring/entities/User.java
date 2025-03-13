@@ -20,7 +20,6 @@ import java.util.List;
 @Entity
 @EntityListeners(AuditingEntityListener.class)
 @Table(name = "Users")
-@Builder
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
@@ -58,13 +57,9 @@ public class User implements UserDetails {
     @LastModifiedDate
     private Instant updatedAt;
 
-    @Column(nullable = true)
+    @Column
     @Enumerated(value = EnumType.STRING)
     private ActivityStatus status;
-
-//    @OneToMany(mappedBy = "createdBy")
-//    @JoinColumn
-//    private List<Poi> poiCreated;
 
     @OneToMany(mappedBy ="user", cascade = CascadeType.REMOVE)
     @JsonManagedReference

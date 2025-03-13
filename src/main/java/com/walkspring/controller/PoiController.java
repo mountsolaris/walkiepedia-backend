@@ -8,13 +8,15 @@ import com.walkspring.dtos.poi.PoiDeliveryDTO;
 import com.walkspring.repositories.PoiCrudRepository;
 import com.walkspring.services.PoiApiService;
 import com.walkspring.services.PoiService;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
-@Controller
+import java.util.List;
+
+@RestController
 @RequestMapping("/api")
 public class PoiController {
 
@@ -75,7 +77,19 @@ public class PoiController {
         return ResponseEntity.status(HttpStatus.CREATED).body(poiService.createNewPoi(poi));
     }
 
-    @DeleteMapping("/{poiId}")
+    @GetMapping("/pois")
+    public ResponseEntity<List<PoiDeliveryDTO>> getAllPois() {
+        List<PoiDeliveryDTO> pois = poiService.getAllUserGeneratedPois();
+
+        if (pois.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).body(pois);
+        }
+
+        return ResponseEntity.status(HttpStatus.OK).body(pois);
+    }
+
+    @Transactional
+    @DeleteMapping("/poi/{poiId}")
     public ResponseEntity<String> delete(@PathVariable int poiId) {
         poiCrudRepository.deletePoiByPoiId(poiId);
         return ResponseEntity.status(HttpStatus.OK).body("POI deleted.");

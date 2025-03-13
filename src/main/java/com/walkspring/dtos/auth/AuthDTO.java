@@ -2,7 +2,6 @@ package com.walkspring.dtos.auth;
 
 import lombok.*;
 
-@Builder
 @RequiredArgsConstructor
 @AllArgsConstructor
 @Getter

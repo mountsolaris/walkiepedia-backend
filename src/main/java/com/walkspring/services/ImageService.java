@@ -1,6 +1,5 @@
 package com.walkspring.services;
 
-import com.walkspring.dtos.images.ImageDTO;
 import com.walkspring.entities.*;
 import com.walkspring.repositories.CheckinCrudRepository;
 import com.walkspring.repositories.ImageCrudRepository;

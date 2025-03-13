@@ -60,7 +60,7 @@ public class ImageController {
         }
     }
 
-    @PostMapping("/poi/{poiId}")
+    @PostMapping("/poi/{poiId}/upload")
     public ResponseEntity<String> uploadPoiImage(@RequestParam("file") MultipartFile file,
                                                  @PathVariable int poiId,
                                                  Authentication authentication) {

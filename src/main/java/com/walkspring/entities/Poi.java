@@ -50,10 +50,6 @@ public class Poi {
     @LastModifiedDate
     private Instant updatedAt;
 
-//    @CreatedBy
-//    @ManyToOne
-//    @JoinColumn(name = "created_by_user", nullable = true)
-//    private User createdBy;
 
     @OneToMany(mappedBy = "poi", cascade = CascadeType.REMOVE)
     private List<Checkin> checkins;
@@ -83,7 +79,6 @@ public class Poi {
     }
 
 //    Constructor für usergenerierte POIs
-
 
     public Poi(String title, String body, double latitude, double longitude, String url) {
         this.title = title;

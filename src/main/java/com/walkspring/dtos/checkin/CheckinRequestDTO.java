@@ -1,7 +1,5 @@
 package com.walkspring.dtos.checkin;
 
-import com.walkspring.entities.Poi;
-import com.walkspring.enums.CheckinStatus;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

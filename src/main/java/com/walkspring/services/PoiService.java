@@ -6,6 +6,7 @@ import com.walkspring.dtos.poi.PoiCollectionDTO;
 import com.walkspring.dtos.poi.PoiCustomDTO;
 import com.walkspring.dtos.poi.PoiDeliveryDTO;
 import com.walkspring.entities.Poi;
+import com.walkspring.repositories.PoiCrudRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -18,11 +19,13 @@ public class PoiService {
     private final PoiApiService poiApiService;
     private final PoiRepositoryService poiRepositoryService;
     private final ObjectMapper objectMapper;
+    private final PoiCrudRepository poiCrudRepository;
 
-    public PoiService(PoiApiService poiApiService, PoiRepositoryService poiRepositoryService, ObjectMapper objectMapper) {
+    public PoiService(PoiApiService poiApiService, PoiRepositoryService poiRepositoryService, ObjectMapper objectMapper, PoiCrudRepository poiCrudRepository) {
         this.poiApiService = poiApiService;
         this.poiRepositoryService = poiRepositoryService;
         this.objectMapper = objectMapper;
+        this.poiCrudRepository = poiCrudRepository;
     }
 
     private <T> T getRandomElement(List<T> list) {
@@ -137,6 +140,15 @@ public class PoiService {
         );
     }
 
+    public List<PoiDeliveryDTO> getAllUserGeneratedPois() {
+        List<PoiDeliveryDTO> foundPois = new ArrayList<>();
+        List<Poi> pois = poiCrudRepository.findByUserGeneratedTrue();
+        for (Poi poi : pois) {
+            foundPois.add(poiToDelivery(poi));
+        }
+        return foundPois;
+    }
+
     public PoiDeliveryDTO createNewPoi(PoiCustomDTO poiToCreate) {
         Poi poi = new Poi(
                 poiToCreate.getTitle(),
@@ -189,19 +201,5 @@ public class PoiService {
         return objectMapper.valueToTree(hardcodedPoi);
     }
 
-//    public JsonNode createNewPoi(JsonNode poiToCreate) {
-//        Poi newPoi = new Poi(
-//                poiToCreate.path("title").asText(),
-//                poiToCreate.path("body").asText(),
-//                poiToCreate.path("latitude").asDouble(),
-//                poiToCreate.path("longitude").asDouble(),
-//                poiToCreate.path("image").asInt(),
-//                poiToCreate.path("url").asText()
-//        );
-//
-//        poiRepositoryService.saveOrUpdatePoi(newPoi); // Speichern in die DB
-//
-//        return objectMapper.valueToTree(newPoi); // Als JSON zurückgeben
-//    }
 
 }

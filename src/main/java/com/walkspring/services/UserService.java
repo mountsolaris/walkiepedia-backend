@@ -7,19 +7,17 @@ import com.walkspring.dtos.user.UserResponseDTO;
 import com.walkspring.dtos.user.UserEditDTO;
 import com.walkspring.entities.User;
 import com.walkspring.enums.UserRole;
-import com.walkspring.exceptions.EmptyOptionalException;
 import com.walkspring.exceptions.UserAlreadyExistsException;
+import com.walkspring.exceptions.UserNotFoundException;
 import com.walkspring.repositories.UserCrudRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class UserService {
@@ -34,36 +32,36 @@ public class UserService {
     UserCrudRepository userCrudRepository;
 
     @Autowired
-    ConversionService1 conversionService;
-
-    @Autowired
     PasswordEncoder passwordEncoder;
 
-    public AuthDTO login(LoginDTO loginDTO){
+    public AuthDTO login(LoginDTO loginDTO) {
 
         User user = getUserByUsernameOrEmail(loginDTO);
-        String username = user.getUsername().toLowerCase();
+        String username = user.getUsername();
 
-        String temp = loginDTO.getPassword();
-
-        authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, loginDTO.getPassword()));
+        authenticationManager.authenticate(new UsernamePasswordAuthenticationToken
+                (username, loginDTO.getPassword()));
 
         String jwt = tokenService.generateTokenWithClaims(user);
 
         return new AuthDTO(
                 user.getUserId(),
-                user.getUsername().toLowerCase(),
+                user.getUsername(),
                 user.getEmail(),
                 user.getUserRole().getLabel(),
                 jwt);
     }
 
-    public AuthDTO register(UserRegisterDTO registerDTO) throws UserAlreadyExistsException{
+    public AuthDTO register(UserRegisterDTO registerDTO) throws UserAlreadyExistsException {
+        boolean exists = userCrudRepository.existsByUsernameIgnoreCase(registerDTO.getUsername());
+        if (exists) {
+            throw new UserAlreadyExistsException("User " + registerDTO.getUsername() + " already exists.");
+        }
 
         UserRole userRole = (registerDTO.getRole() != null) ? registerDTO.getRole() : UserRole.USER;
 
         User user = new User(
-                registerDTO.getUsername().toLowerCase(),
+                registerDTO.getUsername(),
                 registerDTO.getEmail(),
                 passwordEncoder.encode(registerDTO.getPassword()),
                 userRole
@@ -71,7 +69,6 @@ public class UserService {
         userCrudRepository.save(user);
 
         String jwt = tokenService.generateTokenWithClaims(user);
-
 
 
         return new AuthDTO(
@@ -83,43 +80,31 @@ public class UserService {
         );
     }
 
-    public User getUserByUsernameOrEmail(LoginDTO loginDTO){
-        return getUserFromOptional(
-                userCrudRepository.findByUsernameOrEmail(loginDTO.getUsername().toLowerCase(), null)
-        );
+    public User getUserByUsernameOrEmail(LoginDTO loginDTO) {
+        return userCrudRepository.findByUsernameOrEmail(loginDTO.getUsername().toLowerCase(), null)
+                .orElseThrow(() -> new UserNotFoundException(loginDTO.getUsername()));
     }
 
-
-    public User getUserFromOptional(Optional<User> userOptional){
-        User user;
-        try {
-            user = conversionService.getEntityFromOptional(userOptional);
-        }catch (EmptyOptionalException e){
-            throw new UsernameNotFoundException("Kein entsprechender User in der Datenbank gefunden!");
-        }
-        return user;
-    }
-
-    public List<UserEditDTO> getAllUsers(){
-        List <User> userList = userCrudRepository.findAll();
+    public List<UserEditDTO> getAllUsers() {
+        List<User> userList = userCrudRepository.findAll();
         List<UserEditDTO> dtoList = new ArrayList<>();
         for (User user : userList) {
-            dtoList.add(new UserEditDTO(user.getUserId(),user.getUsername(), user.getEmail()));
+            dtoList.add(new UserEditDTO(user.getUserId(), user.getUsername(), user.getEmail()));
         }
         return dtoList;
     }
 
-    public UserEditDTO deleteUser(int userId){
-        Optional<User> userOptional = userCrudRepository.findById(userId);
-        User user = getUserFromOptional(userOptional);
+    public UserEditDTO deleteUser(int userId) {
+        User user = userCrudRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("User ID " + userId + " not found."));
         UserEditDTO userEditDTO = new UserEditDTO(user.getUserId(), user.getUsername(), user.getEmail());
         userCrudRepository.delete(user);
         return userEditDTO;
     }
 
-    public UserEditDTO editUser(int userId, UserEditDTO dto){
+    public UserEditDTO editUser(int userId, UserEditDTO dto) {
         User user = userCrudRepository.findById(userId)
-                .orElseThrow(() -> new EmptyOptionalException("Kein entsprechender User"));
+                .orElseThrow(() -> new UserNotFoundException("User ID " + userId + " not found."));
         UserRole userRole = (dto.getRole() != null) ? dto.getRole() : UserRole.USER;
         String password = (dto.getPassword() != null)
                 ? passwordEncoder.encode(dto.getPassword())

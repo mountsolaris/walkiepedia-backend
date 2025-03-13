@@ -18,6 +18,8 @@ public interface PoiCrudRepository extends CrudRepository<Poi, Integer> {
 
     Optional<Poi> findByLatitudeAndLongitude(double latitude, double longitude);
 
+    List<Poi> findByUserGeneratedTrue();
+
     public void deletePoiByLatitudeAndLongitude(double latitude, double longitude);
 
     public void deletePoiByPoiId(int pageid);
@@ -33,6 +35,7 @@ public interface PoiCrudRepository extends CrudRepository<Poi, Integer> {
                           * COS(RADIANS(p.LONGITUDE - :longitude))
                           + SIN(RADIANS(p.LATITUDE)) * SIN(RADIANS(:latitude)))))
                """, nativeQuery = true)
+
     List<Poi> findPoisNearLocation(@Param("latitude") double latitude,
                                    @Param("longitude") double longitude,
                                    @Param("radius") double radius);
